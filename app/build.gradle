@@ -1,0 +1,33 @@
+plugins { id "com.android.application" }
+
+android {
+    namespace "com.frekans.notu"
+    compileSdk 35
+    defaultConfig {
+        applicationId "com.frekans.notu"
+        minSdk 29
+        targetSdk 34
+        versionCode 1
+        versionName "0.1"
+        ndk { abiFilters "arm64-v8a" }
+    }
+    // Hazır anahtar: her derlemede aynı imza olsun, güncelleme üstüne kurulabilsin.
+    signingConfigs {
+        kisisel {
+            storeFile file("kisisel.jks")
+            storePassword "frekans"
+            keyAlias "frekans"
+            keyPassword "frekans"
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.kisisel } }
+    flavorDimensions "model"
+    productFlavors {
+        hizli  { dimension "model"; applicationIdSuffix ".hizli";  resValue "string", "app_name", "Frekans Notu (Hızlı)" }
+        hassas { dimension "model"; applicationIdSuffix ".hassas"; resValue "string", "app_name", "Frekans Notu (Hassas)" }
+    }
+    // Model sıkıştırılmasın ki APK içinden doğrudan okunabilsin.
+    androidResources { noCompress "bin" }
+    lint { checkReleaseBuilds false; abortOnError false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
