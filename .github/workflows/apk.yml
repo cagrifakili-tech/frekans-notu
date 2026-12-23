@@ -28,8 +28,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { flavor: hizli,  task: assembleHizliRelease,  repo: san2003m/whisper-small-atc, quant: q5_1 }
-          - { flavor: hassas, task: assembleHassasRelease, repo: jacktol/whisper-medium.en-fine-tuned-for-ATC, quant: q5_0 }
+          - { flavor: hizli,  task: assembleHizliRelease,  repo: san2003m/whisper-small-atc, quant: q8_0 }
+          - { flavor: hassas, task: assembleHassasRelease, repo: jacktol/whisper-medium.en-fine-tuned-for-ATC, quant: q8_0 }
     env: { WHISPER: "${{ github.workspace }}/whisper.cpp" }
     steps:
       - uses: actions/checkout@v4
