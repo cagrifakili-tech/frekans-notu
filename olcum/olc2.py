@@ -21,10 +21,10 @@ def dig(s):
         if t.isdigit(): o+=list(t)
         else: o+=re.sub(r'(\d)',r' \1 ',t).split() if any(c.isdigit() for c in t) else t.split()
     return ' '.join(o)
-def java(rows,texts,ad):
+def java(rows,texts,ad,*ag):
     with open(ad+'.tsv','w') as f:
         for r,t in zip(rows,texts): f.write(f"{r['kim']}\t{r['rec']}\t{r['ms']}\t{re.sub(chr(9)+'|'+chr(10),' ',t)}\n")
-    subprocess.run(['java','-cp','cls','com.frekans.notu.Eval',ad+'.tsv',ad+'.out'],check=True)
+    subprocess.run(['java','-cp','cls','com.frekans.notu.Eval',ad+'.tsv',ad+'.out',*ag],check=True)
     return [l.rstrip('\n').split('\t') for l in open(ad+'.out')]
 def rol(ad,rows,p,es=1.5):
     y=np.array([1 if r['kim']=='AT' else 0 for r in rows]); p=np.array(p); e=np.abs(p)>=es; d=(p>=0)==(y==1)
@@ -38,15 +38,31 @@ if MOD=='rol':
     tr,te=sirala(tr),sirala(te); a,b=java(tr,[r['text'] for r in tr],'tr'),java(te,[r['text'] for r in te],'te')
     rol('kural tek',te,[float(x[1]) for x in b]); rol('kural baglam',te,[float(x[0]) for x in b])
     hep=sirala(tr+te); h=java(hep,[r['text'] for r in hep],'hep'); rol('kural baglam TAM sira (train+test)',hep,[float(x[0]) for x in h])
-    f=lambda x:'^ '+x[2]+' $'
-    for mn in (5,15,30):
-        cv=CountVectorizer(ngram_range=(1,3),min_df=mn,token_pattern=r'\S+',lowercase=False,binary=True); X=cv.fit_transform(map(f,a)); m=LogisticRegression(C=0.3,max_iter=2000).fit(X,[r['kim']=='AT' for r in tr])
-        z=m.decision_function(cv.transform(map(f,b))); w('min_df',mn,'ozellik',len(cv.vocabulary_)); rol('ogrenilmis',te,z,1)
-        for q in (.2,.4,.7): rol(f'birlesik {q}',te,z+q*np.array([float(x[1]) for x in b]),1)
-    ad=cv.get_feature_names_out(); i=np.argsort(m.coef_[0]); w('EN PILOT',[f"{ad[k]}:{m.coef_[0][k]:.2f}" for k in i[:90]]); w('EN ATC',[f"{ad[k]}:{m.coef_[0][k]:.2f}" for k in i[::-1][:90]]); w('sabit',m.intercept_)
+    from sklearn.feature_extraction import DictVectorizer
+    def F(o):
+        L=[]
+        for x in o:
+            e=[float(v) for v in x[5].strip('[]').split(',')]; d={k:1.0 for k in x[6].split('|')}; d.update({f'#{i}':v for i,v in enumerate(e)}); L.append(d)
+        return L
+    def ogret(rows,o,mn,C,ad):
+        n=collections.Counter(k for d in F(o) for k in d); L=[{k:v for k,v in d.items() if n[k]>=mn or k[0]=='#'} for d in F(o)]
+        dv=DictVectorizer(); m=LogisticRegression(C=C,max_iter=3000).fit(dv.fit_transform(L),[r['kim']=='AT' for r in rows])
+        with open(ad,'w') as f:
+            f.write(f'#sabit\t{m.intercept_[0]:.3f}\n')
+            for k,v in zip(dv.get_feature_names_out(),m.coef_[0]):
+                if abs(v)>=.03: f.write(f'{k}\t{v:.3f}\n')
+        return len(dv.feature_names_)
+    # kayit bazinda ayrim: ayni ucus/konusma hem egitimde hem sinavda olmasin
+    rec=sorted({r['rec'] for r in hep}); random.Random(1).shuffle(rec); sin=set(rec[:len(rec)//5]); A=[r for r in hep if r['rec'] not in sin]; B=[r for r in hep if r['rec'] in sin]
+    oa=java(A,[r['text'] for r in A],'A'); ob=java(B,[r['text'] for r in B],'B'); w('kayit',len(rec),'sinav kaydi',len(sin)); rol('SINAV yalniz kural+baglam',B,[float(x[0]) for x in ob])
+    for mn,C in ((10,.3),(20,.1),(20,.3),(40,.1)):
+        n=ogret(A,oa,mn,C,'ag.tsv'); o=java(B,[r['text'] for r in B],'B',os.path.abspath('ag.tsv')); w('min',mn,'C',C,'ozellik',n)
+        for es in (1.2,2): rol(f'SINAV ogrenilmis+kural+baglam esik {es}',B,[float(x[0]) for x in o],es)
+        rol('SINAV baglamsiz',B,[float(x[1]) for x in o],1.2)
+    ogret(hep,h,20,.1,'sonuc_agirlik.txt'); w('agirlik satiri',sum(1 for _ in open('sonuc_agirlik.txt')))
     y=[r['kim']=='AT' for r in te]; w('KURAL YANLISLARI')
     ya=[(r,x) for r,x in zip(te,b) if (float(x[1])>=0)!=(r['kim']=='AT')]; random.Random(3).shuffle(ya)
-    for r,x in ya[:90]: w(r['kim'],x[1][:5],'|',x[2],'|',r['text'][:110])
+    for r,x in ya[:40]: w(r['kim'],x[1][:5],'|',x[2],'|',r['text'][:110])
     d=[(r['text'],x[4]) for r,x in zip(tr,a) if '*' in x[4]]; w('INSAN YAZISINDA DEGISTIRILEN',len(d),'/',len(tr)); [w(x) for x in d[:40]]
 else:
     te=yukle('test',1); te=[r for r in te if r['kim'] in('AT','PI')]; tr=yukle('train',1); tr=[r for r in tr if r['kim'] in('AT','PI')]

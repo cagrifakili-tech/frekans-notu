@@ -30,6 +30,8 @@ final class Telsiz {
             + "transat porter volaris aeromexico avianca latam copa kestrel oman gulf kuwaiti jetstar scandinavian norwegian norshuttle "
             + "skytravel travelservice lifeguard medevac helicopter piedmont blueridge airbaltic beeline topswiss airfrance dynasty "
             + "eva springbok ethiopian cedar jordanian thai malaysian indonesia ana japanair allegiant sunwing speedmark");
+    private static final Set<String> IKINCI = set("air al europe travel shuttle wings jet cargo line lines flot france canada berlin india "
+            + "bird baltic china mauritius malta arabia algerie force express star");
     private static final String UNITE = "tower|ground|approach|departure|departures|control|radar|delivery|center|centre|director|apron|"
             + "ramp|information|radio|arrival|precision|final|clearance|planning";
     private static final Set<String> UNIT = new HashSet<>(Arrays.asList(UNITE.split("\\|")));
@@ -37,7 +39,7 @@ final class Telsiz {
     /** Kalıplarda geçen kelimeler. Bunlardan biri yazılmışsa yanlış sayılmaz, değiştirilmez. */
     static final Set<String> KELIME = set("a able abeam about above acknowledge active additional advise affirm affirmative after again "
             + "ahead air airborne aircraft airport airspace alert all alternate altimeter altitude amended an and any appears approach "
-            + "approaching approved apron are area arrival as at atc avoid aware back backtrack base bay be before behind below better "
+            + "approaching approved apron are area arrival as at atc avoid aware back backtrack base bay be because before behind below better "
             + "between block boundary brakes braking break by bye call calling cancel cannot captain caution cavok center centre change "
             + "charts check circle circling circuit clear cleared clearance climb climbing closed closing cloud code come coming commence "
             + "company complete completed confirm conflict contact continue control controlled copied copy correct correction course "
@@ -116,27 +118,32 @@ final class Telsiz {
         boolean emin;
         double puan;
         String cagri = "";
+        final double[] ek = new double[5];   // kural puanı ve önceki konuşmayla ilgili ölçüler
         String sade = "";      // kuralların baktığı sadeleştirilmiş metin
     }
 
     static String duzelt(String s) {
         String[] w = s.trim().split("\\s+"), o = w.clone();
         boolean[] fix = new boolean[w.length];
-        for (String[] k : KALIP) {
-            if (k.length < 2) continue;
-            for (int i = 0; i + k.length <= w.length; i++) {
-                int bad = -1, ok = 0;
-                for (int j = 0; j < k.length; j++) {
-                    if (fix[i + j]) { ok = -99; break; }
-                    if (norm(w[i + j]).equals(k[j])) ok++; else bad = i + j;
+        while (true) {
+            double best = 0; int bi = -1; String bw = null;
+            for (String[] k : KALIP) {
+                for (int i = 0; k.length > 1 && i + k.length <= w.length; i++) {
+                    int bad = -1, ok = 0;
+                    for (int j = 0; j < k.length; j++) {
+                        if (!fix[i + j] && norm(w[i + j]).equals(k[j])) ok++; else bad = i + j;
+                    }
+                    if (ok != k.length - 1 || fix[bad]) continue;
+                    String got = norm(w[bad]), want = k[bad - i];
+                    if (got.length() < 3 || KRITIK.contains(want) || bilinen(got)) continue;
+                    double y = benzer(got, want);
+                    if (y < (k.length > 2 ? 0.5 : 0.55)) continue;
+                    y += k.length * 0.01;
+                    if (y > best) { best = y; bi = bad; bw = want; }
                 }
-                if (ok != k.length - 1) continue;
-                String got = norm(w[bad]), want = k[bad - i];
-                if (got.length() < 3 || KRITIK.contains(want) || KRITIK.contains(got) || KELIME.contains(got) || num(got)
-                        || ALFA.contains(got) || SIRKET.contains(got) || UNIT.contains(got)) continue;
-                if (benzer(got, want) < (k.length > 2 ? 0.5 : 0.55)) continue;
-                w[bad] = want; fix[bad] = true;
             }
+            if (bi < 0) break;
+            w[bi] = bw; fix[bi] = true;
         }
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < w.length; i++) {
@@ -145,6 +152,14 @@ final class Telsiz {
             if (fix[i] && !w[i].equals(o[i])) b.append('*');
         }
         return b.toString();
+    }
+
+    /** Gerçek bir telsiz kelimesi mi? "standing", "proceeding" gibi çekimler de öyledir; dokunulmaz. */
+    private static boolean bilinen(String g) {
+        if (KRITIK.contains(g) || KELIME.contains(g) || num(g) || ALFA.contains(g) || SIRKET.contains(g) || UNIT.contains(g)) return true;
+        if (g.length() < 6 || !g.endsWith("ing")) return false;
+        String k = g.substring(0, g.length() - 3);
+        return KELIME.contains(k) || KELIME.contains(k + "e") || KELIME.contains(k.substring(0, k.length() - 1));
     }
 
     private static String norm(String w) { return w.toLowerCase(Locale.ROOT).replaceAll("^[^a-z0-9]+|[^a-z0-9]+$", ""); }
@@ -220,10 +235,10 @@ final class Telsiz {
                 i = Math.max(i, j - 1);
                 continue;
             }
-            boolean ad = SIRKET.contains(w[i]) || w[i].length() > 2 && !num(w[i]) && !KELIME.contains(w[i]) && !UNIT.contains(w[i]);
+            boolean ad = SIRKET.contains(w[i]) || w[i].equals("air") && i + 1 < w.length && (num(w[i + 1]) || IKINCI.contains(w[i + 1]) || !KELIME.contains(w[i + 1])) || w[i].length() > 2 && !num(w[i]) && !KELIME.contains(w[i]) && !UNIT.contains(w[i]);
             if (!ad) continue;
             int j = i + 1;
-            while (j < w.length && j - i < 3 && (SIRKET.contains(w[j]) || !num(w[j]) && !KELIME.contains(w[j]) && !ALFA.contains(w[j])
+            while (j < w.length && j - i < 3 && (SIRKET.contains(w[j]) || IKINCI.contains(w[j]) || !num(w[j]) && !KELIME.contains(w[j]) && !ALFA.contains(w[j])
                     && !UNIT.contains(w[j]))) j++;
             int s = j;
             while (j < w.length && (num(w[j]) || ALFA.contains(w[j])) && j - s < 5 && !w[j].equals("decimal") && !w[j].equals("point")) j++;
@@ -281,21 +296,51 @@ final class Telsiz {
         }
         String q = b.toString().replaceAll("( (good )?(bye|day|morning|evening|afternoon|night|bye bye|thank you|thanks|sir))+$", "");
         for (Kural k : KURAL) if (k.p.matcher(q).find()) v += k.v;
+        if (c1 == null || c1[0] > 0) v -= 1.3;                            // ATC uçağın çağrı adıyla başlar
         if (q.equals("C")) v = -1.5;                                      // yalnız çağrı adı: genelde pilotun onayı
 
-        // Karşılıklı konuşma: aynı uçağa az önce ATC konuştuysa ve aynı bilgiler tekrarlanıyorsa geri okumadır.
+        // Karşılıklı konuşma: aynı bilgiler az önce söylendiyse geri okumadır.
+        double[] f = r.ek;
+        f[0] = v;
         if (ms - sonMs < 15000 && !sonKisi.isEmpty()) {
             double ayni = ortak(t, sonMetin);
-            if (sonKisi.equals("A")) v -= 0.8 + (ayni > 0.4 ? 1.5 : 0);
-            else v += 0.8;
+            if (sonKisi.equals("A")) { f[1] = 1; f[2] = ayni; } else { f[3] = 1; f[4] = ayni; }
+        }
+        if (AGIRLIK.isEmpty()) {
+            v += -0.8 * f[1] - (f[2] > 0.4 ? 1.5 : 0) + 0.8 * f[3];
+        } else {
+            v = AGIRLIK.getOrDefault("#sabit", 0.0);
+            for (int i = 0; i < f.length; i++) v += f[i] * AGIRLIK.getOrDefault("#" + i, 0.0);
+            for (String x : ozellik(q)) v += AGIRLIK.getOrDefault(x, 0.0);
         }
         r.puan = v;
         r.sade = q;
         r.kim = v >= 0 ? 'A' : 'P';
-        r.emin = Math.abs(v) >= 1.5;
+        r.emin = Math.abs(v) >= 1.2;
         sonKisi = r.emin ? String.valueOf(r.kim) : "";
         sonMetin = t; sonMs = ms; sonCagri = r.cagri;
         return r;
+    }
+
+    /** Etiketli gerçek telsiz kayıtlarından öğrenilmiş ağırlıklar (UWB-ATCC, CC BY-NC-SA 4.0). Boşsa yalnız kurallar çalışır. */
+    static final java.util.Map<String, Double> AGIRLIK = new java.util.HashMap<>();
+
+    static void yukle(java.io.InputStream in) throws java.io.IOException {
+        java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+        for (String l; (l = r.readLine()) != null; ) {
+            int i = l.lastIndexOf('\t');
+            if (i > 0) AGIRLIK.put(l.substring(0, i), Double.parseDouble(l.substring(i + 1)));
+        }
+    }
+
+    /** Tek ve ikili kelimeler; sözlük dışı kelimeler (yer adları vb.) X olur ki başka ülkelerde de geçerli kalsın. */
+    static Set<String> ozellik(String q) {
+        String[] w = ("^ " + q + " $").split(" ");
+        for (int i = 1; i < w.length - 1; i++)
+            if (!w[i].equals("C") && !w[i].equals("N") && !KELIME.contains(w[i]) && !UNIT.contains(w[i])) w[i] = "X";
+        Set<String> s = new HashSet<>();
+        for (int i = 1; i < w.length; i++) { s.add(w[i]); s.add(w[i - 1] + " " + w[i]); }
+        return s;
     }
 
     private static int kelimeSira(String t, int at) {
