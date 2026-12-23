@@ -76,10 +76,10 @@ jobs:
       - name: APK
         run: |
           gradle --no-daemon ${{ matrix.task }}
-          cp app/build/outputs/apk/${{ matrix.flavor }}/release/*.apk FrekansNotu-${{ matrix.flavor }}.apk
+          cp app/build/outputs/apk/${{ matrix.flavor }}/release/*.apk KALP-${{ matrix.flavor }}.apk
           ls -lh *.apk
       - uses: actions/upload-artifact@v4
-        with: { name: "FrekansNotu-${{ matrix.flavor }}", path: "FrekansNotu-${{ matrix.flavor }}.apk", compression-level: 0 }
+        with: { name: "KALP-${{ matrix.flavor }}", path: "KALP-${{ matrix.flavor }}.apk", compression-level: 0 }
 
   yayin:
     needs: [kaynak, apk]
@@ -89,4 +89,4 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { merge-multiple: true }
       - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
-        run: gh release create "v${{ github.run_number }}" *.apk --target "${{ needs.kaynak.outputs.sha }}" --title "Frekans Notu v${{ github.run_number }}" --notes "hizli = küçük model, hassas = büyük model"
+        run: gh release create "v${{ github.run_number }}" *.apk --target "${{ needs.kaynak.outputs.sha }}" --title "KALP v${{ github.run_number }}" --notes "hizli = küçük model, hassas = büyük model"
