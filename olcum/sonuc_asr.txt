@@ -1,0 +1,270 @@
+['data/test-00000-of-00001-3a021115ca23c2a5.parquet', 'data/train-00000-of-00002-4a9602acfde9f517.parquet', 'data/train-00001-of-00002-91082fb03180a296.parquet']
+WER ham 18.50
+WER kalip duzeltmesi 18.50
+ASR metninde rol, kural tek: n=700 ATC orani=0.439 dogruluk=0.717 | ATC dogru=0.919 pilot dogru=0.560 | emin oran=0.634 eminken dogru=0.912
+DUZELTILENLER
+csa eight five two ruzyne tower line up runway three one cleared for takeoff wind calm || csa eight mike two ruzyne tower line up runway three one cleared for takeoff wind* calm
+ruzyne tower wizz air four papa uniform ready for depar || tower wizz air four papa uniform ready for departure*
+ruzyne tower air france one three two || tower one three two good morning*
+nor shuttle three five eight zero tower good mor || nor shuttle three five eight zero tower good morning*
+WER ipucu kisa (250): 19.71  ipucusuz: 19.75
+WER ipucu uzun (250): 19.05  ipucusuz: 19.75
+SIK KARISTIRMALAR (yazilan -> dogrusu)
+5 5 -> fi
+4 2 -> to
+4 wien -> vienna
+3 squak -> squawk
+3 squawk -> squak
+3 climb -> climbing
+3 3 -> 2
+2 heading -> ing
+2 2 -> 0
+2 bye -> by
+2 rap -> ra
+2 point -> decimal
+2 4 -> for
+2 control -> controle
+2 2 -> 3
+2 niki -> nicky
+2 1 -> ne
+2 clear -> cleared
+1 mike -> malev 8
+1 lufthansa -> lufth
+1 1 -> on
+1 her -> higher
+1 akudi -> akudy
+1 8 -> 1
+1 jetcargo -> jade cargo
+1 tower -> 1
+1 is an -> descen
+1 singapoore -> singapoor
+1 seve -> sev
+1 squawk -> squawking
+1 cleared -> clear
+1 5 -> 8
+1 pa -> a
+1 discretion -> correction
+1 the -> thi
+1 abrax -> abrak
+1 speed -> eed
+1 4 -> alpha
+1 blit -> britair
+1 climb -> flight
+1 bye -> man
+1 descending -> descendin
+1 charlie -> hotel
+1 sierra -> 6 bravo charlie
+1 heading -> g
+1 0 -> zer
+1 malaisian 5 8 -> malaysian private
+1 cleared up -> et at
+1 mahenair -> marenair
+1 and -> ven
+1 ma -> sp
+1 5 -> pie
+1 my li -> mike in
+1 3 -> easy
+1 navigates -> navigate
+1 i -> ab
+1 to -> the
+1 fox -> foxtrot
+1 4 -> 1
+1 zer -> 0
+1 confirm -> affirm
+1 descend -> ntinue descending
+1 ag -> prague
+1 o -> 1
+1 7 -> 0
+1 descending -> escending
+1 charming -> german wings
+1 righ -> cli
+1 1 -> for
+1 9 0 -> sierra
+1 bye -> flying
+1 4 2 2 -> roger
+1 swiss -> hasa
+1 norku -> nolku
+1 pek -> pect
+1 1 -> flight level
+1 1 -> 7
+1 bee line -> bline
+1 ni -> nigh
+1 pep -> pe
+1 3 -> thre
+1 the -> a
+1 2 jet -> tujet
+1 kemad -> kemak
+1 klm -> tarom
+1 ki -> q
+1 overshuttle -> little
+1 thr -> d
+1 2 1 -> 7
+1 climb agrasy 2 -> quebec aerosvit
+1 direct -> to
+1 canraeli -> karlovy
+1 4 -> 2
+1 flight -> to
+1 0 -> ze
+1 afternoon -> afetrnoon
+1 6 -> si
+1 7 -> 6
+1 speed -> cs
+1 liksa -> lyxa
+1 austrian -> oscar
+1 8 -> ex
+1 roger bravo -> praha
+1 3 maintaining -> descending
+1 discretion -> discrtion
+1 8 -> 3
+1 0 -> 1
+1 lufthansa -> hansa
+1 restriction -> resrtiction
+1 yes 4 -> cleared for
+1 german wings -> germanwing
+1 dme -> dem
+1 good afternoon -> 7
+1 speed bird -> siberi
+1 finn -> for ryan
+1 routing -> reaching
+1 co -> ko
+1 hotel romeo -> d lima
+1 5 -> hansa
+1 2 mike -> lima yankee
+1 8 -> eig
+1 touch down -> touchdown
+1 the domen -> a domal
+1 praha -> praga
+1 and -> an
+1 afternoon -> af ternoon
+1 0 hotel -> 2 8
+1 with -> rate
+1 3 -> th
+1 goo -> good
+1 beair -> bee air
+1 passing -> request
+1 descent -> descend
+1 right now -> e alpha
+1 praha -> prah
+1 con -> cont
+1 until -> till
+1 ab -> apr
+1 runway -> and wait
+1 4 -> november
+1 runway -> condor
+1 bravo -> praha
+1 csa -> cs
+1 canforce -> kenforce
+1 descending -> bing
+1 qnh 1 -> scandinavian
+1 french -> air france
+1 rapet -> rape
+1 2 3 qn -> 6 quebec uni
+1 9 -> 1
+1 pisar -> liksa
+1 8 5 -> echo
+1 right -> righ
+1 5 -> ive
+1 entering -> maintaining
+1 sev -> se
+1 warsaw 7 -> on
+1 left -> right
+1 ze -> zer
+1 contact -> cont
+1 rate fi -> and wait
+1 abraha echo -> praha approach
+1 beline -> bline
+1 e -> ea
+1 is -> mation
+1 marem -> mar
+1 rate 1 -> clear to land
+1 and -> wind
+1 sabria -> siberia
+1 l -> lok
+1 hello -> radar
+1 rapet -> copied
+1 lales -> lale
+1 liksa -> miksa
+1 is there -> izrael
+1 please hotel -> descend flight level
+1 malais -> malev
+1 by -> bye
+1 bosek -> gosek
+1 adano -> adado
+1 roger -> oger
+1 mike -> emirates
+1 level -> vel
+1 b -> by
+1 and -> ten
+1 cimber 0 -> camber zer
+1 request -> to ditis requesting
+1 turn 8 -> heading
+1 li -> limi
+1 say -> flight
+1 praha hello -> lufthan
+1 cleared for the -> clear to
+1 requesting -> requsting
+1 si -> s
+1 6 -> 3
+1 heading -> descending
+1 3 -> swiss
+1 6 -> 2
+1 nor shuttle -> northshuttel
+1 victor india -> vectoring
+1 0 -> seve
+1 level -> omelo
+1 odsa -> odnem
+1 nicky -> niki
+1 3 -> 1
+1 turn -> tur
+1 approved -> approv
+1 today -> tun air
+1 at turk -> out thirty
+1 beair -> b air
+1 somis -> somit
+1 heading -> headi
+1 at -> in
+1 joining -> joyce
+1 decimal -> dec
+1 munchen -> munich
+1 thank -> th
+1 stephanie -> stefanik
+1 1 -> 4
+1 7 -> decimal
+1 contract -> contrac
+1 to -> 2
+1 aspas -> artup
+1 echo lot -> direct kolad
+1 bee air -> beair
+1 contact -> contace
+1 3 baltu -> triple 2
+1 4 4 -> foxtrot f
+1 descending -> cending
+1 opera -> for praha
+1 4 -> 5 o
+1 vulu -> zulu sun express
+1 alpha -> air france
+1 turk -> cargo
+1 quebec -> kilo
+1 7 -> even
+1 hundred -> hundre
+1 2 -> 7
+1 8 -> air
+1 to hold -> kolad
+1 please -> csa
+1 contact munchen -> contatc munich
+1 oscar -> o
+1 belly -> kbely
+1 qality -> quality
+1 praha -> prague
+1 contact pe -> cotact pra
+1 transwarsaw -> d
+1 7 -> air berlin
+1 approaching -> approachin
+1 bernipa -> volga dniepr
+1 1 -> ven
+1 descend -> descent
+1 thou -> thousand
+1 air -> 8
+1 4 2 -> air france
+1 3 mike -> lima
+1 cli -> climb
