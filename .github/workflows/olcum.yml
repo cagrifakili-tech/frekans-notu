@@ -2,99 +2,37 @@ name: Olcum
 on:
   push: { branches: [olcum] }
   workflow_dispatch:
+permissions: { contents: write }
 jobs:
   olc:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        repo: [san2003m/whisper-small-atc, jlvdoorn/whisper-small.en-atco2-asr, jlvdoorn/whisper-base.en-atco2-asr, jlvdoorn/whisper-tiny.en-atco2-asr]
+    timeout-minutes: 110
+    strategy: { fail-fast: false, matrix: { mod: [rol, asr] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - name: Hazirla
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - run: |
+          cd olcum; mkdir -p cls; javac -d cls Telsiz.java Eval.java
+          pip install -q numpy huggingface_hub pyarrow soundfile scipy jiwer scikit-learn
+      - if: matrix.mod == 'asr'
         run: |
+          cd olcum
           git clone -q --depth 1 --branch v1.8.3 https://github.com/ggml-org/whisper.cpp w
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -q "transformers<5" safetensors numpy huggingface_hub pyarrow soundfile scipy jiwer
+          pip install -q "transformers<5" safetensors
           pip install -q --no-deps openai-whisper
-          cat > veri.py <<'P'
-          import io,random,os,json,numpy as np,soundfile as sf,pyarrow.parquet as pq
-          from scipy.signal import resample_poly
-          from huggingface_hub import HfApi,hf_hub_download,snapshot_download
-          R='jacktol/atc-dataset'
-          fs=sorted(f for f in HfApi().list_repo_files(R,repo_type='dataset') if 'test' in f and f.endswith('.parquet'))
-          rows=[]
-          for f in fs: rows+=pq.read_table(hf_hub_download(R,f,repo_type='dataset')).to_pylist()
-          random.Random(7).shuffle(rows)
-          os.makedirs('ses',exist_ok=True); ref=[]
-          for r in rows:
-              x,sr=sf.read(io.BytesIO(r['audio']['bytes']),dtype='float32')
-              if x.ndim>1: x=x.mean(1)
-              if sr!=16000: x=resample_poly(x,16000,sr).astype('float32')
-              if len(x)<16000: continue
-              x.astype('<f4').tofile(f'ses/{len(ref):03d}.f32'); ref.append(r['text'])
-              if len(ref)==150: break
-          json.dump(ref,open('ref.json','w'))
-          s=snapshot_download
-          s('${{ matrix.repo }}',local_dir='hf',allow_patterns=['*.json','*.safetensors','pytorch_model.bin'])
-          if not os.path.exists('hf/added_tokens.json'): open('hf/added_tokens.json','w').write('{}')
-          P
-          python veri.py
-          cat > b.cpp <<'C'
-          #include "whisper.h"
-          #include <chrono>
-          #include <cstdio>
-          #include <cstdlib>
-          #include <algorithm>
-          #include <cmath>
-          #include <vector>
-          #include <string>
-          // b model threads min pay  -> her satir: ms \t metin
-          int main(int c,char**v){ int th=atoi(v[2]),mn=atoi(v[3]),pay=atoi(v[4]);
-            whisper_log_set([](ggml_log_level,const char*,void*){},nullptr);
-            auto cp=whisper_context_default_params(); cp.use_gpu=false; auto*x=whisper_init_from_file_with_params(v[1],cp); if(!x) return 1;
-            for(int k=0;k<150;k++){ char p[64]; snprintf(p,64,"ses/%03d.f32",k); FILE*f=fopen(p,"rb"); if(!f) break;
-              std::vector<float> a(16000*31); a.resize(fread(a.data(),4,a.size(),f)); fclose(f);
-              int ctx=std::min(1500,std::max(mn,(int)std::ceil(a.size()/16000.0*50)+pay)); if(a.size()<17600) a.resize(17600);
-              auto q=whisper_full_default_params(WHISPER_SAMPLING_GREEDY); q.n_threads=th;q.language="en";q.no_context=true;q.no_timestamps=true;q.single_segment=true;q.suppress_blank=true;q.temperature_inc=0;q.max_tokens=120;q.audio_ctx=ctx;q.print_progress=false;
-              auto t=std::chrono::steady_clock::now(); whisper_full(x,q,a.data(),a.size());
-              double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t).count(); std::string s;
-              for(int i=0;i<whisper_full_n_segments(x);i++) s+=whisper_full_get_segment_text(x,i);
-              for(auto&ch:s) if(ch=='\n'||ch=='\t') ch=' ';
-              printf("%.0f\t%s\n",ms,s.c_str()); } }
-          C
-          sed -i 's/^          //' b.cpp veri.py
+          python -c "from huggingface_hub import snapshot_download as d; d('san2003m/whisper-small-atc',local_dir='hf',allow_patterns=['*.json','*.safetensors'])"
           MEL=$(python -c "import importlib.util as u,os; print(os.path.dirname(os.path.dirname(u.find_spec('whisper').origin)))")
           mkdir -p g; python w/models/convert-h5-to-ggml.py hf "$MEL" g > /dev/null
-          cmake -S w -B h -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF -DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 -DWHISPER_BUILD_TESTS=OFF > /dev/null
+          cmake -S w -B h -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF -DWHISPER_BUILD_TESTS=OFF > /dev/null
           cmake --build h -j4 > /dev/null
-          g++ -O2 b.cpp -Iw/include -Iw/ggml/include $(find h -name libwhisper.a) $(find h -name libggml.a) $(find h -name libggml-cpu.a) $(find h -name libggml-base.a) -lpthread -ldl -o b
-          for q in q5_1 q8_0 q4_0; do $(find h/bin -name '*quantize' -type f | head -1) g/ggml-model.bin g/$q.bin $q > /dev/null 2>&1; done
-          ls -lh g
-      - name: Olc
+          g++ -O2 b2.cpp -Iw/include -Iw/ggml/include $(find h -name libwhisper.a) $(find h -name libggml.a) $(find h -name libggml-cpu.a) $(find h -name libggml-base.a) -lpthread -ldl -o b2
+          $(find h/bin -name '*quantize' -type f | head -1) g/ggml-model.bin g/q8_0.bin q8_0 > /dev/null 2>&1; ls -lh g
+      - run: cd olcum && python olc2.py ${{ matrix.mod }}
+      - if: always()
         run: |
-          cat > olc.py <<'P'
-          import subprocess,json,os
-          import jiwer
-          from transformers.models.whisper.english_normalizer import EnglishTextNormalizer
-          N=EnglishTextNormalizer(json.load(open('hf/normalizer.json')) if os.path.exists('hf/normalizer.json') else {})
-          ref=[N(r) for r in json.load(open('ref.json'))]
-          sec=[os.path.getsize(f'ses/{i:03d}.f32')/64000 for i in range(len(ref))]
-          o=open(os.environ['GITHUB_STEP_SUMMARY'],'a')
-          def w(s): print(s,flush=True); o.write(s+'\n'); o.flush()
-          w('### ${{ matrix.repo }}  ort. klip %.1f sn\n\n|tur|min|pay|WER %%|ort ms|en yavas ms|en uzun metin|\n|-|-|-|-|-|-|-|'%(sum(sec)/len(sec)))
-          tek=None
-          for q,mn,pay in [('q5_1',1500,0),('q5_1',768,64),('q8_0',768,64),('q4_0',768,64),('q8_0',512,128),('q8_0',384,128),('q8_0',256,64),('q8_0',192,32),('q4_0',384,128)]:
-              L=subprocess.run(['./b',f'g/{q}.bin','2',str(mn),str(pay)],capture_output=True).stdout.decode('utf8','replace').strip('\n').split('\n')
-              ms=[float(l.split('\t')[0]) for l in L]; hyp=[l.split('\t')[1] for l in L]
-              i=[k for k in range(len(ref)) if ref[k]]
-              w('|%s|%d|%d|%.1f|%.0f|%.0f|%d|'%(q,mn,pay,100*jiwer.wer([ref[k] for k in i],[N(hyp[k]) for k in i]),sum(ms)/len(ms),max(ms),max(map(len,hyp))))
-              if (q,mn)==('q8_0',384): tek=hyp
-          w('\nOrnek (q8_0 384):\n')
-          for k in range(6): w(f'- REF: {ref[k]}  \n  HYP: {N(tek[k])}')
-          P
-          sed -i 's/^          //' olc.py
-          python olc.py
+          cp olcum/sonuc_*.txt /tmp/ && git config user.name bot && git config user.email bot@users.noreply.github.com
+          for i in 1 2 3; do git fetch -q && git reset -q --hard origin/olcum && cp /tmp/sonuc_*.txt olcum/ && git add olcum/sonuc_*.txt && git commit -qm "Ölçüm sonucu [skip ci]" && git push -q && break; sleep 5; done
