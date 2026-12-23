@@ -12,6 +12,11 @@ import android.media.projection.MediaProjectionConfig;
 import android.media.projection.MediaProjectionManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
+import android.text.style.UnderlineSpan;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -26,7 +31,8 @@ public class MainActivity extends Activity {
     private TextView status, text;
     private ScrollView scroll;
     private Button go;
-    private Switch mic, fast;
+    private Switch mic, fast, asil;
+    private String gosterilen = "";
     private ProgressBar meter;
     private SharedPreferences prefs;
     private final Runnable tick = new Runnable() {
@@ -52,7 +58,6 @@ public class MainActivity extends Activity {
         root.addView(meter);
 
         text = label(17, FG);
-        text.setTypeface(Typeface.MONOSPACE);
         text.setTextIsSelectable(true);
         text.setPadding(0, dp(8), 0, dp(8));
         scroll = new ScrollView(this);
@@ -63,6 +68,9 @@ public class MainActivity extends Activity {
         fast = toggle("Hızlı işleme (yazı bozuksa kapat)", "fast", true);
         root.addView(mic);
         root.addView(fast);
+        asil = toggle("Modelin düzeltilmemiş yazısını göster", "asil", false);
+        asil.setOnClickListener(v -> refresh());
+        root.addView(asil);
 
         go = button("Başlat", v -> { if (Log.running) stop(); else begin(); });
         root.addView(go);
@@ -73,7 +81,7 @@ public class MainActivity extends Activity {
                 .setPositiveButton("Sil", (d, w) -> Log.clear(this)).setNegativeButton("Vazgeç", null).show()), half);
         root.addView(row);
         TextView warn = label(12, DIM);
-        warn.setText("Eğitim ve merak amaçlıdır. Metin hatalı olabilir; gerçek uçuşta kullanma.");
+        warn.setText("* = uygulamanın düzelttiği kelime, ? = konuşan kesin değil. Eğitim amaçlıdır; metin ve ATC/PİLOT ayrımı hatalı olabilir, gerçek uçuşta kullanma.");
         root.addView(warn);
         setContentView(root);
     }
@@ -90,10 +98,40 @@ public class MainActivity extends Activity {
         String all = Log.read(this);
         if (all.length() > 20000) all = "…" + all.substring(all.length() - 20000);
         if (all.isEmpty()) all = "Başlat'a bas, sonra LiveATC'yi tarayıcıda açıp yayını çal.";
-        if (!all.contentEquals(text.getText())) {
-            text.setText(all);
+        String anahtar = asil.isChecked() + all;
+        if (!anahtar.equals(gosterilen)) {
+            gosterilen = anahtar;
+            text.setText(bicimle(all, asil.isChecked()));
             if (bottom) scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
         }
+    }
+
+    /** Kayıt satırı: konuşan TAB düzeltilmiş TAB asıl. Küçük harf = emin değil. Eski sürüm satırları olduğu gibi kalır. */
+    private static SpannableStringBuilder bicimle(String all, boolean ham) {
+        SpannableStringBuilder b = new SpannableStringBuilder();
+        for (String l : all.split("\n")) {
+            String[] x = l.split("\t", -1);
+            if (x.length < 3 || x[0].length() != 1) {
+                b.append(l.replaceFirst("^\\d\\d:\\d\\d:\\d\\d  ", "")).append("\n\n");
+                continue;
+            }
+            char k = x[0].charAt(0);
+            String ad = k == 'A' ? "ATC" : k == 'a' ? "ATC?" : k == 'P' ? "PİLOT" : k == 'p' ? "PİLOT?" : "ATC/PİLOT";
+            int renk = k == 'A' || k == 'a' ? Color.rgb(94, 208, 190) : k == 'K' ? DIM : Color.rgb(255, 190, 92);
+            int n = b.length();
+            b.append(ad).append(" : ");
+            b.setSpan(new ForegroundColorSpan(renk), n, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            b.setSpan(new StyleSpan(Typeface.BOLD), n, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            if (ham) b.append(x[2]);
+            else for (String w : x[1].split(" ")) {
+                n = b.length();
+                b.append(w);
+                if (w.endsWith("*")) b.setSpan(new UnderlineSpan(), n, b.length() - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                b.append(' ');
+            }
+            b.append("\n\n");
+        }
+        return b;
     }
 
     private void begin() {
@@ -131,7 +169,7 @@ public class MainActivity extends Activity {
     private void stop() { startService(new Intent(this, CaptureService.class).setAction(CaptureService.STOP)); }
 
     private void share() {
-        String all = Log.read(this);
+        String all = bicimle(Log.read(this), asil.isChecked()).toString();
         // Android paylaşımda çok büyük metni taşıyamaz.
         if (all.length() > 100000) all = all.substring(all.length() - 100000);
         startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")

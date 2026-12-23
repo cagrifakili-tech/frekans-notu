@@ -18,7 +18,6 @@ import android.media.projection.MediaProjectionManager;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.LinkedBlockingDeque;
@@ -139,18 +138,27 @@ public class CaptureService extends Service {
             Log.status("Telefona göre ayarlanıyor…");
             Whisper.tune(h);
             Log.status("Dinliyor");
-            SimpleDateFormat t = new SimpleDateFormat("HH:mm:ss", Locale.ROOT);
+            if (Telsiz.AGIRLIK.isEmpty()) try (java.io.InputStream in = getAssets().open("agirlik.txt")) { Telsiz.yukle(in); }
+            Telsiz telsiz = new Telsiz();
             while (!cancelled && (capturing || !queue.isEmpty())) {
                 Clip c = queue.poll(300, TimeUnit.MILLISECONDS);
                 if (c == null) continue;
-                // Geride kalındıysa bekleyenleri birleştir: 12 saniyeye kadar ses aynı sürede işleniyor.
+                // Çok geride kalındıysa bekleyenleri birleştir: 12 saniyeye kadar ses aynı sürede işleniyor.
+                // Birleşen parçada konuşanlar ayrılamaz, o yüzden yalnız mecbur kalınca yapılır.
+                boolean karisik = false;
+                if (queue.size() >= 3)
                 for (Clip n = queue.peek(); n != null && c.pcm.length + GAP + n.pcm.length <= RATE * 12; n = queue.peek()) {
-                    if (queue.remove(n)) c = new Clip(join(c.pcm, n.pcm), c.at);
+                    if (queue.remove(n)) { c = new Clip(join(c.pcm, n.pcm), c.at); karisik = true; }
                 }
                 long t0 = System.currentTimeMillis();
                 String text = Whisper.transcribe(h, c.pcm, fast);
                 if (cancelled) break;
-                if (text != null && !text.isEmpty()) Log.add(this, t.format(c.at) + "  " + text);
+                if (text != null && !text.isEmpty()) {
+                    Telsiz.Sonuc s = telsiz.isle(text, c.at.getTime());
+                    if (karisik) { s.kim = 'K'; telsiz = new Telsiz(); }
+                    Log.add(this, (s.kim == 'K' ? "K" : s.emin ? "" + s.kim : "" + Character.toLowerCase(s.kim))
+                            + "\t" + s.metin + "\t" + s.asil);
+                }
                 Log.status(String.format(Locale.ROOT, "%s · gecikme %.0f sn · %.1f sn ses → %.1f sn işlem (%d çekirdek) · sırada %d%s",
                         capturing ? "Dinliyor" : "Kalanlar yazılıyor",
                         (System.currentTimeMillis() - c.at.getTime()) / 1000f - c.pcm.length / (float) RATE, c.pcm.length / (float) RATE,
@@ -184,7 +192,7 @@ public class CaptureService extends Service {
         PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, CaptureService.class).setAction(STOP),
                 PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, "dinleme").setSmallIcon(R.drawable.ic_app)
-                .setContentTitle("Frekans Notu dinliyor").setContentIntent(open).setOngoing(true)
+                .setContentTitle("KALP dinliyor").setContentIntent(open).setOngoing(true)
                 .addAction(new Notification.Action.Builder(null, "Durdur", stop).build()).build();
     }
 

@@ -1,0 +1,549 @@
+#sabit	0.140
+#0	0.553
+#1	0.510
+#2	-3.112
+#3	-0.158
+#4	0.101
+C	-0.266
+C $	0.225
+C N	-0.974
+C X	-0.063
+C and	-0.136
+C any	-0.221
+C approaching	-0.117
+C call	0.459
+C climb	0.287
+C climbing	-0.175
+C confirm	0.262
+C contact	0.670
+C departure	-0.169
+C descend	0.429
+C descending	-0.126
+C direct	-0.062
+C established	0.153
+C flight	-0.855
+C for	0.214
+C good	-0.321
+C hello	-0.118
+C ils	-0.239
+C is	-0.246
+C left	-0.072
+C level	-0.359
+C line	0.428
+C maintaining	-0.076
+C miles	0.158
+C now	0.059
+C on	-0.179
+C or	-0.065
+C passing	-0.180
+C proceed	0.374
+C ready	-0.040
+C reduce	0.388
+C report	0.231
+C request	-0.328
+C roger	-0.103
+C runway	0.172
+C speed	0.219
+C squawk	0.075
+C to	0.291
+C tower	0.110
+C turn	0.466
+C we	0.053
+C when	0.143
+N	-0.392
+N $	0.099
+N C	-0.906
+N X	-0.395
+N and	-0.097
+N bye	-0.084
+N clear	0.111
+N cleared	0.268
+N climbing	-0.125
+N contact	0.380
+N continue	0.226
+N degrees	0.149
+N descend	0.118
+N descending	-0.101
+N direct	-0.036
+N feet	0.227
+N for	-0.242
+N good	0.320
+N high	0.044
+N inbound	-0.388
+N information	-0.134
+N knots	0.599
+N level	-0.033
+N miles	0.188
+N minutes	0.269
+N no	-0.093
+N on	-0.290
+N or	0.285
+N passing	-0.140
+N proceed	0.274
+N radar	0.114
+N ready	-0.198
+N request	-0.142
+N runway	0.131
+N speed	-0.322
+N thank	-0.120
+N to	-0.550
+N vectoring	0.123
+N we	-0.080
+X	0.187
+X $	-0.527
+X C	0.514
+X N	0.340
+X X	0.040
+X air	-0.122
+X and	0.100
+X at	0.221
+X climb	0.265
+X contact	0.289
+X continue	0.195
+X departure	0.233
+X descend	0.307
+X descending	-0.185
+X direct	-0.144
+X down	0.112
+X established	-0.178
+X flight	-0.345
+X for	-0.041
+X good	-0.514
+X ground	0.078
+X hello	-0.180
+X information	0.039
+X minute	0.070
+X on	-0.110
+X or	0.036
+X passing	-0.115
+X proceed	0.262
+X radar	0.043
+X ready	-0.293
+X runway	0.108
+X speed	0.035
+X squawk	0.076
+X to	-0.229
+X tower	0.163
+X you	-0.226
+^ C	-0.057
+^ N	-0.262
+^ X	-0.050
+^ affirm	0.421
+^ and	0.517
+^ approach	0.209
+^ clear	-0.339
+^ cleared	-0.215
+^ climb	-0.296
+^ climbing	-0.086
+^ contact	0.044
+^ continue	-0.438
+^ correct	0.464
+^ descend	-0.600
+^ descending	-0.094
+^ direct	-0.655
+^ for	-0.178
+^ good	0.359
+^ heading	-0.374
+^ hello	0.281
+^ left	-0.522
+^ level	0.116
+^ line	-0.204
+^ present	-0.193
+^ radar	-0.106
+^ reach	0.353
+^ ready	-0.154
+^ reducing	-0.075
+^ right	-0.309
+^ roger	0.465
+^ runway	-0.193
+^ speed	0.279
+^ standby	0.358
+^ thank	-0.174
+^ to	-0.358
+^ tower	-0.169
+^ via	-0.096
+^ we	0.036
+^ yes	0.495
+a $	-0.044
+a X	0.255
+affirm	0.371
+affirm $	0.357
+after	0.482
+again	-0.300
+again $	0.083
+ahead	-0.061
+ahead $	-0.053
+air	-0.286
+air X	-0.181
+altitude	0.109
+altitude N	0.103
+and $	-0.359
+and C	0.159
+and N	-0.271
+and X	0.254
+and contact	0.160
+and descend	0.056
+and wait	-0.078
+and we	-0.225
+any	-0.701
+any X	-0.414
+approach	0.270
+approach $	-0.119
+approach C	-0.035
+approach runway	0.256
+approaching	-0.238
+approved	0.036
+approved $	0.502
+are	0.428
+are X	-0.051
+are ready	0.168
+arrival	0.265
+at	0.301
+at X	0.208
+at level	0.317
+be	0.132
+behind	-0.104
+by	0.099
+by $	0.042
+by X	0.260
+bye	-0.381
+bye C	-0.089
+bye bye	-0.070
+call	0.806
+check	0.171
+clear	-0.179
+cleared	-0.335
+cleared for	0.154
+cleared ils	-0.128
+cleared to	-0.225
+climb	0.516
+climb N	-0.136
+climb flight	0.423
+climb level	-0.391
+climb to	0.454
+climbing	-0.499
+climbing N	-0.235
+climbing flight	-0.204
+confirm	-0.475
+contact	1.869
+contact $	-0.058
+contact C	0.821
+contact X	0.541
+contact ground	0.068
+contact proceed	0.043
+contact radar	0.040
+contact tower	0.187
+continue	0.343
+continue approach	-0.124
+continue present	0.346
+correct	0.570
+correct $	0.210
+correction	0.469
+correction N	0.190
+course	-0.298
+cross	0.034
+day	-0.101
+degrees	0.253
+degrees N	0.152
+departure	0.383
+departure $	0.033
+descend	0.331
+descend $	-0.465
+descend flight	0.910
+descend level	-0.501
+descend to	0.386
+descending	-0.816
+descending N	-0.299
+descending flight	-0.168
+descending level	-0.077
+direct	-0.161
+direct $	-0.341
+direct C	0.067
+direct X	0.099
+direct to	0.104
+dme	0.142
+do you	0.037
+down	-0.350
+down to	-0.131
+due	0.046
+established	0.110
+established $	0.348
+established ils	0.035
+evening	-0.145
+evening C	-0.204
+evening radar	0.236
+expect	0.291
+feet	0.086
+feet $	-0.196
+feet qnh	0.240
+final	-0.061
+final $	0.069
+flight	0.160
+flight level	0.434
+fly	0.257
+follow	0.574
+for	0.123
+for $	-0.241
+for C	-0.162
+for N	-0.226
+for X	0.185
+for departure	0.231
+for ils	0.117
+for immediate	0.069
+for runway	-0.128
+for spacing	0.063
+for takeoff	-0.089
+for the	-0.117
+frequency	0.158
+from	0.109
+go	0.148
+go ahead	-0.168
+good	-0.304
+good C	-0.108
+good X	0.147
+good by	0.232
+good bye	-0.094
+good day	-0.096
+good evening	-0.137
+good morning	-0.143
+ground	0.560
+ground N	0.339
+have	-0.219
+have a	-0.152
+heading	0.084
+heading $	-0.120
+heading C	-0.073
+heading N	0.293
+heading for	0.092
+heading vectoring	0.089
+hello C	0.058
+hello X	0.054
+hello radar	0.050
+high	-0.035
+high speed	-0.042
+hold	0.104
+hold short	0.054
+holding N	0.183
+i	0.399
+i X	0.316
+if	0.201
+ils	-0.277
+ils N	-0.104
+ils approach	0.190
+ils runway	-0.082
+immediate	0.097
+in	0.238
+in N	0.150
+inbound	-0.552
+inbound $	-0.045
+inbound X	-0.367
+information X	-0.191
+intercept	0.239
+intercept localizer	0.225
+is	0.158
+is N	0.205
+is X	0.294
+it	0.522
+it X	0.238
+knots	0.435
+knots $	0.525
+knots C	-0.044
+land C	-0.084
+land N	-0.052
+land runway	0.051
+land wind	0.157
+landing	0.054
+leaving	-0.087
+left	0.358
+left N	-0.080
+left heading	0.307
+left turn	-0.302
+level	-0.398
+level $	0.054
+level N	-0.462
+level X	-0.162
+level by	0.200
+limit	0.086
+line	0.153
+line up	0.153
+lining	-0.032
+localizer	0.204
+localizer runway	0.068
+maintain	0.153
+maintaining	-0.301
+maintaining flight	-0.118
+may	-0.251
+miles	0.421
+miles $	0.360
+minimum	0.122
+minute	0.234
+minutes	0.217
+minutes $	0.037
+morning	-0.263
+morning radar	-0.047
+navigation	0.213
+next	0.083
+no	0.322
+no speed	0.093
+now	0.234
+now $	-0.071
+number	0.108
+number N	0.068
+of	0.493
+of runway	0.257
+on	-0.363
+on $	-0.138
+on N	0.410
+on X	-0.178
+on course	-0.218
+on the	-0.155
+or	0.078
+or C	-0.070
+or X	0.231
+out	-0.139
+out of	-0.093
+own	0.122
+own navigation	0.239
+passing N	-0.235
+passing flight	-0.116
+please	-0.242
+please $	-0.092
+position	-0.143
+present	0.088
+present heading	0.092
+proceed	0.865
+proceed direct	0.663
+proceed to	0.342
+push	0.074
+qnh	0.237
+qnh N	0.302
+radar	0.370
+radar $	-0.084
+radar C	-0.259
+radar N	0.226
+radar X	0.165
+radar contact	0.275
+radar good	-0.108
+radar hello	0.059
+radar radar	0.137
+rate	0.136
+reach	0.042
+reach N	-0.074
+reaching	-0.239
+ready	-0.589
+ready $	-0.249
+ready descend	0.094
+ready for	-0.115
+reduce	0.382
+reduce speed	0.202
+reducing	-0.116
+reducing N	-0.088
+report	0.153
+request	-0.553
+request flight	-0.114
+requested	0.317
+requesting	-0.154
+restrictions	0.200
+resume	0.171
+resume own	0.162
+right heading	0.114
+right turn	-0.276
+roger	0.816
+roger $	0.729
+runway	0.271
+runway $	0.032
+runway N	0.167
+say	-0.221
+say again	-0.311
+short	-0.164
+short of	0.169
+shortly	-0.080
+spacing	0.066
+speed	0.295
+speed $	-0.205
+speed C	0.166
+speed N	0.261
+speed X	-0.250
+speed approved	0.111
+speed limit	0.086
+speed restrictions	0.181
+squawk	0.389
+squawk N	0.347
+stand	-0.202
+stand N	-0.211
+standby	0.828
+standby $	0.718
+standby for	-0.037
+start	-0.185
+startup	0.173
+stop	0.223
+takeoff	-0.267
+takeoff C	-0.076
+takeoff runway	-0.180
+takeoff wind	0.250
+taxi	0.465
+thank	-0.491
+thank you	-0.373
+that	-0.160
+that X	-0.147
+the	-0.280
+the X	0.129
+the left	0.231
+the right	0.139
+then	0.065
+there	-0.072
+this	0.034
+time	0.550
+time C	0.175
+to	0.361
+to $	-0.392
+to C	-0.094
+to N	-0.239
+to X	0.261
+to be	-0.124
+to flight	0.677
+to the	0.249
+tower	0.428
+tower $	0.303
+tower C	-0.302
+tower N	0.083
+tower X	-0.133
+tower continue	0.175
+tower hello	-0.114
+tower roger	0.121
+track	0.289
+traffic	0.359
+turn	0.365
+turn left	0.381
+turn right	0.366
+up	0.091
+up N	-0.063
+up and	-0.120
+up runway	0.338
+vacate	0.151
+vacate via	0.059
+vectoring	0.288
+vectoring for	0.108
+vectoring ils	0.248
+vectors	0.048
+via	0.452
+via X	0.052
+visual	-0.055
+wait	0.088
+wait $	0.143
+we	-0.754
+we X	-0.184
+we are	-0.176
+we have	0.071
+what	0.271
+when	0.236
+when ready	0.062
+will	-0.075
+wind	0.444
+wind N	0.283
+with	-0.083
+yes	0.564
+you	0.324
+you $	-0.109
+you X	0.211
+your	0.388

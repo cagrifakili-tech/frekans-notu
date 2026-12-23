@@ -1,4 +1,4 @@
-# Frekans Notu
+# KALP
 
 Telefonda çalan ya da mikrofondan gelen İngilizce havacılık telsizini, internete göndermeden yazıya döken Android uygulaması (Android 10+, 64 bit).
 
@@ -17,7 +17,12 @@ Telefonda çalan ya da mikrofondan gelen İngilizce havacılık telsizini, inter
 
 Uygulama LiveATC'ye kendisi bağlanmaz. LiveATC yayınların üçüncü taraf uygulamalarda kullanımına izin vermiyor; adres gömme ya da yayını/kayıtları dağıtma.
 
+## ATC / PİLOT ayrımı ve düzeltme
+- Konuşan, telsiz usullerinden (kim önce söylenir, geri okuma, pilota özgü kalıplar) ve etiketli kayıtlardan öğrenilen ağırlıklarla tahmin edilir. `?` = emin değil.
+- Standart kalıplarda tek kelimesi bozuk yazılmış yerler düzeltilir ve `*` ile işaretlenir. Sayı, çağrı adı, yön, tırman/alçal gibi kelimelere dokunulmaz.
+
 ## Kullanılanlar
+- `app/src/main/assets/agirlik.txt`: UWB-ATCC derlemesinden (Jzuluaga/uwb_atcc, CC BY-NC-SA 4.0) öğrenilmiştir, aynı lisansla; ticari kullanma
 - whisper.cpp (MIT)
 - san2003m/whisper-small-atc (Apache-2.0; eğitim verisi CC BY-NC-SA, ticari kullanma)
 - jacktol/whisper-medium.en-fine-tuned-for-ATC (MIT)
