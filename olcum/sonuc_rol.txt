@@ -1,107 +1,156 @@
 ['data/test-00000-of-00001-3a021115ca23c2a5.parquet', 'data/train-00000-of-00002-4a9602acfde9f517.parquet', 'data/train-00001-of-00002-91082fb03180a296.parquet']
 etiket Counter({'PI': 6010, 'AT': 4567, 'PIAT': 714}) Counter({'PI': 1460, 'AT': 1164, 'PIAT': 198})
 ornek id ['uwb-atcc_ACCU-0agmXf_000000_000395_AT', 'uwb-atcc_ACCU-0agmXf_000479_000630_PI', 'uwb-atcc_ACCU-0agmXf_000665_000738_PI', 'uwb-atcc_ACCU-0agmXf_000964_001554_PIAT']
-kural tek: n=2624 ATC orani=0.444 dogruluk=0.846 | ATC dogru=0.747 pilot dogru=0.925 | emin oran=0.645 eminken dogru=0.937
-kural baglam: n=2624 ATC orani=0.444 dogruluk=0.854 | ATC dogru=0.741 pilot dogru=0.945 | emin oran=0.732 eminken dogru=0.943
-kural baglam TAM sira (train+test): n=13201 ATC orani=0.434 dogruluk=0.854 | ATC dogru=0.760 pilot dogru=0.925 | emin oran=0.717 eminken dogru=0.932
-kayit 2565 sinav kaydi 513
-SINAV yalniz kural+baglam: n=2742 ATC orani=0.434 dogruluk=0.856 | ATC dogru=0.762 pilot dogru=0.927 | emin oran=0.707 eminken dogru=0.931
-min 10 C 0.3 ozellik 837
-SINAV ogrenilmis+kural+baglam esik 1.2: n=2742 ATC orani=0.434 dogruluk=0.918 | ATC dogru=0.865 pilot dogru=0.958 | emin oran=0.834 eminken dogru=0.971
-SINAV ogrenilmis+kural+baglam esik 2: n=2742 ATC orani=0.434 dogruluk=0.918 | ATC dogru=0.865 pilot dogru=0.958 | emin oran=0.716 eminken dogru=0.991
-SINAV baglamsiz: n=2742 ATC orani=0.434 dogruluk=0.898 | ATC dogru=0.865 pilot dogru=0.923 | emin oran=0.780 eminken dogru=0.963
-min 20 C 0.1 ozellik 514
-SINAV ogrenilmis+kural+baglam esik 1.2: n=2742 ATC orani=0.434 dogruluk=0.910 | ATC dogru=0.849 pilot dogru=0.957 | emin oran=0.783 eminken dogru=0.977
-SINAV ogrenilmis+kural+baglam esik 2: n=2742 ATC orani=0.434 dogruluk=0.910 | ATC dogru=0.849 pilot dogru=0.957 | emin oran=0.664 eminken dogru=0.992
-SINAV baglamsiz: n=2742 ATC orani=0.434 dogruluk=0.894 | ATC dogru=0.852 pilot dogru=0.925 | emin oran=0.700 eminken dogru=0.970
-min 20 C 0.3 ozellik 514
-SINAV ogrenilmis+kural+baglam esik 1.2: n=2742 ATC orani=0.434 dogruluk=0.915 | ATC dogru=0.860 pilot dogru=0.957 | emin oran=0.823 eminken dogru=0.971
-SINAV ogrenilmis+kural+baglam esik 2: n=2742 ATC orani=0.434 dogruluk=0.915 | ATC dogru=0.860 pilot dogru=0.957 | emin oran=0.708 eminken dogru=0.991
-SINAV baglamsiz: n=2742 ATC orani=0.434 dogruluk=0.895 | ATC dogru=0.857 pilot dogru=0.925 | emin oran=0.771 eminken dogru=0.962
-min 40 C 0.1 ozellik 338
-SINAV ogrenilmis+kural+baglam esik 1.2: n=2742 ATC orani=0.434 dogruluk=0.907 | ATC dogru=0.846 pilot dogru=0.954 | emin oran=0.779 eminken dogru=0.975
-SINAV ogrenilmis+kural+baglam esik 2: n=2742 ATC orani=0.434 dogruluk=0.907 | ATC dogru=0.846 pilot dogru=0.954 | emin oran=0.661 eminken dogru=0.992
-SINAV baglamsiz: n=2742 ATC orani=0.434 dogruluk=0.891 | ATC dogru=0.849 pilot dogru=0.923 | emin oran=0.695 eminken dogru=0.969
-agirlik satiri 549
+kural tek: n=2624 ATC orani=0.444 dogruluk=0.741 | ATC dogru=0.940 pilot dogru=0.582 | emin oran=0.653 eminken dogru=0.922
+kural baglam: n=2624 ATC orani=0.444 dogruluk=0.819 | ATC dogru=0.918 pilot dogru=0.739 | emin oran=0.699 eminken dogru=0.951
+kural baglam TAM sira (train+test): n=13201 ATC orani=0.434 dogruluk=0.782 | ATC dogru=0.910 pilot dogru=0.684 | emin oran=0.660 eminken dogru=0.945
+min_df 5 ozellik 3283
+ogrenilmis: n=2624 ATC orani=0.444 dogruluk=0.865 | ATC dogru=0.743 pilot dogru=0.963 | emin oran=0.830 eminken dogru=0.913
+birlesik 0.2: n=2624 ATC orani=0.444 dogruluk=0.874 | ATC dogru=0.773 pilot dogru=0.955 | emin oran=0.864 eminken dogru=0.912
+birlesik 0.4: n=2624 ATC orani=0.444 dogruluk=0.874 | ATC dogru=0.789 pilot dogru=0.942 | emin oran=0.883 eminken dogru=0.912
+birlesik 0.7: n=2624 ATC orani=0.444 dogruluk=0.871 | ATC dogru=0.796 pilot dogru=0.931 | emin oran=0.893 eminken dogru=0.908
+min_df 15 ozellik 1273
+ogrenilmis: n=2624 ATC orani=0.444 dogruluk=0.861 | ATC dogru=0.739 pilot dogru=0.959 | emin oran=0.823 eminken dogru=0.909
+birlesik 0.2: n=2624 ATC orani=0.444 dogruluk=0.869 | ATC dogru=0.766 pilot dogru=0.950 | emin oran=0.861 eminken dogru=0.909
+birlesik 0.4: n=2624 ATC orani=0.444 dogruluk=0.868 | ATC dogru=0.788 pilot dogru=0.932 | emin oran=0.881 eminken dogru=0.908
+birlesik 0.7: n=2624 ATC orani=0.444 dogruluk=0.866 | ATC dogru=0.795 pilot dogru=0.923 | emin oran=0.890 eminken dogru=0.906
+min_df 30 ozellik 687
+ogrenilmis: n=2624 ATC orani=0.444 dogruluk=0.853 | ATC dogru=0.725 pilot dogru=0.954 | emin oran=0.789 eminken dogru=0.904
+birlesik 0.2: n=2624 ATC orani=0.444 dogruluk=0.864 | ATC dogru=0.776 pilot dogru=0.935 | emin oran=0.840 eminken dogru=0.908
+birlesik 0.4: n=2624 ATC orani=0.444 dogruluk=0.867 | ATC dogru=0.783 pilot dogru=0.934 | emin oran=0.863 eminken dogru=0.906
+birlesik 0.7: n=2624 ATC orani=0.444 dogruluk=0.866 | ATC dogru=0.793 pilot dogru=0.924 | emin oran=0.877 eminken dogru=0.903
+EN PILOT ['we:-1.81', '^ praha:-1.75', 'descending:-1.55', 'request:-1.33', '^ descend:-1.30', 'C $:-1.14', '^ continue:-1.13', '^ left:-1.12', 'air N $:-1.11', '^ direct:-1.10', 'any:-1.10', 'climbing:-1.10', '^ C N:-1.05', 'inbound:-0.98', 'N C:-0.93', '^ ruzyne:-0.91', '^ radar:-0.90', '^ right:-0.89', 'maintaining:-0.86', 'level N:-0.84', 'approaching:-0.82', 'thank:-0.82', 'to C $:-0.81', 'ready:-0.81', '^ speed N:-0.80', '^ left heading:-0.79', '^ to:-0.74', 'and N:-0.73', 'descending N:-0.70', 'C flight:-0.69', 'bye:-0.68', 'radar C:-0.67', 'descend level:-0.66', 'C N:-0.65', 'climb level:-0.65', '^ ruzyne tower:-0.64', 'leaving:-0.63', 'descend level N:-0.62', '^ prague:-0.62', 'prague:-0.62', '^ climb:-0.62', 'ready for:-0.62', '^ heading:-0.61', 'N to:-0.60', '^ proceed:-0.60', 'chance:-0.59', 'any chance:-0.59', 'csa $:-0.59', '^ praha radar:-0.58', 'C climbing:-0.58', 'reducing:-0.58', 'C flight level:-0.57', 'N on:-0.57', 'to N:-0.57', 'passing N:-0.56', 'to $:-0.56', 'climb level N:-0.56', 'C level:-0.56', 'thank you:-0.55', '^ N:-0.54', '^ descend flight:-0.54', 'C request:-0.52', 'kilo:-0.49', 'N wizz air:-0.49', 'N wizz:-0.49', 'N C $:-0.49', '^ climb flight:-0.49', 'climbing flight:-0.48', 'N:-0.48', 'csa:-0.47', 'course:-0.47', '^ climbing:-0.47', '^ right heading:-0.47', '^ C flight:-0.47', 'C radar contact:-0.47', 'flight level $:-0.46', 'descend $:-0.46', 'climbing flight level:-0.46', 'down:-0.46', 'ils:-0.46', '^ descending:-0.45', 'xray:-0.44', 'ze:-0.43', '^ heading N:-0.43', 'C:-0.43', 'victor:-0.42', 'out:-0.42', 'on:-0.41', 'level N to:-0.41', 'C passing:-0.41']
+EN ATC ['contact:2.45', 'correct:1.69', 'expect:1.52', '^ C:1.43', 'report:1.34', 'your:1.28', 'standby:1.21', 'call:1.18', 'proceed:1.17', 'approved:1.12', 'vectoring:1.11', 'traffic:1.10', 'standby $:1.05', 'descend N feet:1.03', '^ speed C:1.03', '^ and:0.98', 'sorry:0.98', 'proceed direct:0.96', '^ air C:0.96', '^ wizz:0.96', '^ wizz air:0.96', 'contact C:0.96', 'requested:0.95', 'roger:0.94', 'C praha:0.90', 'yes:0.88', 'C contact:0.86', '^ affirm:0.85', 'roger $:0.84', 'C speed:0.83', 'it:0.82', 'after:0.82', 'affirm:0.80', 'C turn:0.79', 'descend flight level:0.79', '^ roger $:0.77', 'correction:0.76', 'descend flight:0.76', 'wind:0.75', 'are:0.75', 'knots $:0.75', 'radar contact:0.75', 'go:0.74', 'shortcut:0.73', 'squawk N $:0.72', 'navigation:0.72', 'flight level N:0.72', '^ ryan:0.71', '^ ryan air:0.71', 'climb to flight:0.70', 'own navigation:0.69', 'C reduce:0.69', '^ air:0.69', 'miles:0.68', 'at:0.67', 'air N:0.67', 'continue present heading:0.66', 'continue present:0.66', '^ standby:0.66', 'C ruzyne:0.65', 'so:0.65', 'i:0.65', '^ yes:0.65', 'established $:0.63', 'intercept:0.63', 'praha:0.63', 'ruzyne:0.63', 'tower:0.62', 'N contact:0.62', 'C proceed:0.62', 'radar radar:0.62', '^ C praha:0.61', 'N knots $:0.61', 'N knots:0.61', 'N good:0.60', '^ C contact:0.60', 'minute:0.59', 'to:0.59', 'N praha:0.59', 'N proceed:0.59', 'level $:0.58', 'continue:0.58', 'in:0.58', 'at level:0.57', 'left heading N:0.57', 'bratislava N:0.57', 'time:0.57', 'C descend to:0.56', 'when:0.56', 'bratislava N $:0.55']
+sabit [-0.72801203]
 KURAL YANLISLARI
-AT -1.3 | kilo N you can use runway N and line up runway N | kilo one three five you can use runway two two and line up runway three one
-AT -1.3 | roger lufthansa | roger lufthansa
-AT -1.3 | N | zero four zero zero
-AT -1.3 | calibra embreer | calibra embreer
-AT -5.3 | calibra ground | calibra ground
-PI 1.0 | C alf | lufthansa six mike alf
-PI 1.0 | C vor | ruzyne german wings seven papa vor
-AT -1.3 | speed C roger ready immediately | speed bird three zero charlie roger ready immediately
-AT -1.3 | to actualy it will be runway N | to actualy it will be runway two two
-AT -1.3 | line up runway N | line up runway one three
+PI 0.0 | no speed limit csa | no speed limit csa
+PI 2.0 | start approved an | start approved an
+PI 0.0 | N | six three one
+PI 0.0 | cleared for takeoff runway N yang | cleared for takeoff runway three one yang
+PI 0.0 | N charlie lima | nine charlie lima
+PI 0.0 | N easy | one three easy
+PI 1.0 | C ready for de | aerosvit two one zero ready for de
+PI 1.0 | C i | lufthansa nine kilo yankee i
+PI 1.0 | C se | csa nine se
+PI 0.0 | ok N papa | ok one zero seven papa
+PI 2.0 | continue approach b air N zer | continue approach b air one four zer
+AT -1.5 | C | csa seven three two zero
+PI 0.0 | and for runway N quality | and for runway three one quality
+PI 0.0 | for runway N | for runway one three
+PI 0.0 | N | eight eight seven
+PI 0.0 | N sierra mike N | three one sierra mike two two two
+PI 0.0 | N victor | one two five victor bye bye
+AT -1.5 | C | aerosvit two zero nine
+PI 0.0 | speed C is ready | speed bird eight six one is ready
+PI 0.0 | N | one one nine two
+PI 3.5 | C runway N | lufthansa six romeo xray runway one three
+PI 3.5 | C stand N | sky travel six seven zero stand one
+AT -1.5 | C | oscar kilo india uniform
+PI 0.0 | N mike alfa li | six mike alfa li
+PI 0.0 | papa charlie | papa charlie
+PI 0.0 | sa N | sa five three
+PI 0.0 | N csa se | two one nine csa se
+PI 1.0 | C u zephyr | oscar kilo hotel uniform u zephyr
+PI 0.0 | line up N camber | line up one three camber
+PI 0.0 | runway N csa se | runway one three csa se
+PI 0.0 | N ni | one two one point ni
+PI 0.0 | g C stand contra | g bravo zulu echo one alfa stand contra
+PI 0.0 | N xray ready N | two xray ready one
+PI 2.0 | startup push approved quality | startup push approved quality
+PI 2.0 | continue approach | continue approach
+PI 0.0 | tinue | tinue
+PI 0.0 | giving a way to the boeing and changing to N | giving a way to the boeing and changing to one two one decimal nine
+PI 0.0 | N csa seve | two nine csa seve
+PI 1.0 | C clear takeoff N same to you | lufthansa two mike echo clear takeoff three one same to you
+PI 0.0 | runway | runway
+PI 0.0 | clear to land runway N wizz air N charlie bravo | clear to land runway one three wizz air four charlie bravo
+PI 3.5 | C roger | fraction five five two roger
+PI 1.0 | C z | sky travel one zero one one one z
+PI 0.0 | cleared line up take o | cleared line up take o
+PI 0.0 | N | two nine four
+PI 0.0 | line up runway N | line up runway three one
+PI 0.0 | runway N | runway three one
+PI 1.5 | say again southern air N | say again southern air eight five zero zero
+PI 0.0 | ready for dep | ready for dep
+AT -1.5 | C | csa seven three two zero
+PI 0.0 | N | three one
+PI 0.0 | runway N twi | runway one three twi
+PI 0.0 | N | three one
+PI 0.0 | cleared to land | cleared to land
+AT -4.0 | ne tower taxi to holding N runway N via papa lima and runway N | ne tower taxi to holding point runway three one via papa lima and runway two two
+PI 0.0 | cleared to land runway N air malta | cleared to land runway one three air malta
+AT -3.0 | N now contact C | zero one now contact ruzyne one one nine zero
+PI 0.0 | thank you | thank you
+PI 0.0 | m sierra N | m sierra four
+PI 0.0 | ground N | ground one two one
+PI 1.0 | C ze | csa five ze
+PI 0.0 | papa ground N | papa ground one
+PI 0.0 | N | seven zero three good bye
+PI 0.0 | wizz air N | wizz air four
+PI 0.0 | clear to line up and takeoff runway N el al N | clear to line up and takeoff runway one three el al five two two
 AT -1.5 | C | oscar kilo alfa lima yankee
-PI 3.5 | C cleared for takeoff runway N | lufthansa one romeo mike cleared for takeoff runway one three
-AT -1.3 | N taxi via foxtrot hotel juliett blue stand N | nine two one taxi via foxtrot hotel juliett blue stand one nine
-AT -1.3 | good morning C roger | good morning smart wings one zero seven papa roger
-AT -1.3 | parture you can u | parture you can u
-AT -1.3 | roger | roger
-AT -1.3 | bye | bye bye
-AT -1.3 | continue proceed via delta to holding N | continue proceed via delta to holding point
-AT -1.3 | N roger | five two two roger
-PI 1.0 | C ready for ta | sky travel six seven zero ready for ta
-PI 0.7 | continue approach b C zer | continue approach b air one four zer
-PI 0.7 | roger continue approach time | roger continue approach time
-PI 0.199 | hotel N foxtrot say again rest | hotel one foxtrot say again rest
-AT -5.3 | ruzyne tower | ruzyne tower
-AT -1.3 | straight ahead N feet after departure | straight ahead five thousand feet after departure
-AT -1.3 | roger | roger
-AT -1.3 | N roger so atc clearance to | five nine one roger so atc clearance to
-AT -8.3 | approach C | approach csa five delta romeo
-PI 0.0 | C number N C | golf bravo zulu alfa number three csa three five delta
-PI 1.0 | C clear to land N | lufthansa four tango papa clear to land one three
-AT -3.3 | roger we ll give you | roger we ll give you
-AT -1.5 | C | oscar kilo bravo yankee romeo
-AT -1.3 | o C line up runway N | o kilo delta sierra juliett line up runway one three
-AT -1.3 | hello C ruzyn | hello easy three eight papa golf ruzyn
-AT -1.3 | cleared to hurghada via N hotel departure squawk N startup app | cleared to hurghada via one hotel departure squawk one four four four startup app
-PI 1.0 | C ready | sky travel eight two four ready
-AT -1.3 | contact N | contact one two zero five two five
-AT -1.3 | charlie | charlie
-PI 1.0 | C clear to land N | lufthansa eight echo november clear to land three one
-PI 3.5 | C runway N clear to land | lufthansa five mike echo runway three one clear to land
-INSAN YAZISINDA DEGISTIRILEN 82 / 10577
+PI 0.0 | N aero flot | one two nine aero flot
+PI 0.0 | runway N cleared for takeoff | runway three one cleared for takeoff
+PI 0.0 | N delta sierra copied | nine delta sierra copied
+AT -4.0 | departure is C runway N on | departure is baltu two bravo runway three on
+PI 0.0 | N | decimal three
+PI 0.0 | clear to land runway N C se | clear to land runway three one csa nine se
+PI 0.5 | we will report ready runway N intersection romeo hold short N bee line N | we will report ready runway two two intersection romeo hold short three one bee line seven zero
+PI 0.0 | first to the left N | first to the left one two one
+PI 0.199 | thank you sir reducing | thank you sir reducing
+PI 1.5 | hotel N foxtrot say again rest | hotel one foxtrot say again rest
+PI 0.0 | cleared for takeoff N csa | cleared for takeoff one three csa
+PI 0.0 | N hotel opera | one hotel opera
+PI 0.0 | N papa charlie | five papa charlie
+PI 0.0 | speed C s | speed swiss nine two s
+PI 0.0 | N | one
+PI 2.0 | continue approach | tinue approach
+PI 0.0 | continue | continue
+PI 0.0 | roger via delta quality | roger via delta quality
+AT -4.0 | ruzyne tower good morning N holding N runway N | ruzyne tower good morning two two two holding point runway three one
+PI 0.0 | runway | runway
+PI 0.0 | charlie | charlie
+PI 0.0 | on delta | on delta
+PI 0.0 | cleared for takeoff runway N C si | cleared for takeoff runway three one swiss four si
+PI 0.0 | g N | g six two
+INSAN YAZISINDA DEGISTIRILEN 99 / 10577
 ('praha good morni', 'praha good morning*')
 ('oman air one one three good morning praha radar contac', 'oman air one one three good morning praha radar contact*')
 ('lufthansa six lima yankee praha radar conta', 'lufthansa six lima yankee praha radar contact*')
 ('lufthansa seven victor xray praha radar conta', 'lufthansa seven victor xray praha radar contact*')
 ('el al three five two praha radar cont', 'el al three five two praha radar contact*')
+('proceeding direct rapet airbridge cargo three eight nine', 'proceed* direct rapet airbridge cargo three eight nine')
 ('praha radar hello lufthansa six seven papa maintaning flight level three one zero', 'praha radar hello lufthansa six seven papa maintain* flight level three one zero')
 ('lufthansa four whiskey yankee hello radar conta', 'lufthansa four whiskey yankee hello radar contact*')
 ('qatari zero eight four hello radar conta', 'qatari zero eight four hello radar contact*')
+('four five zero two we are standing by for climb level three eight zero as final', 'four five zero two we are stand* by for climb level three eight zero as final')
 ('shamrock six seven xray hello radar conta', 'shamrock six seven xray hello radar contact*')
+('five one seven six proceeding direct lagar lot', 'five one seven six proceed* direct lagar lot')
+('standing by for further descend', 'stand* by for further descend')
 ('quality eight two five bravo praha good morning radar cont', 'quality eight two five bravo praha good morning radar contact*')
 ('austrian one two two praha radar contac', 'austrian one two two praha radar contact*')
-('lufthansa two echo kilo request to make an offset to the left because of wake turbule', 'lufthansa two echo kilo request to make an offset to the left because of wake turbulence*')
+('austrian five two hotel juliett level three five zero standing by for descent', 'austrian five two hotel juliett level three five zero stand* by for descent')
+('lufthansa two echo kilo request to make an offset to the left because of wake turbule', 'lufthansa two echo kilo request to make an offset to the left base* of wake turbulence*')
 ('air berlin four four charlie praha radr contact climb flight level two four zero', 'air berlin four four charlie praha radar* contact climb flight level two four zero')
 ('six one three golf praha radar conta', 'six one three golf praha radar contact*')
 ('ood morning', 'good* morning')
 ('lot three five three praha radar cont', 'lot three five three praha radar contact*')
+('standing by', 'stand* by')
 ('ight level th', 'flight* level th')
 ('ight level three five zero to sopav', 'flight* level three five zero to sopav')
 ('lufthansa six echo uniform praha radar conta', 'lufthansa six echo uniform praha radar contact*')
 ('teny two four six praha radar conatact descend flight level two eight zero one thousand minimum', 'teny two four six praha radar contact* descend flight level two eight zero one thousand minimum')
 ('o echo golf foxtrot f climb fligth level three four zero', 'o echo golf foxtrot f climb flight* level three four zero')
+('standing by singapoor two fi', 'stand* by singapoor two fi')
 ('descend flight level two nine zero fifteen hundred or great', 'descend flight level two nine zero fifteen hundred or greater*')
-('wien on one three one three five zero lufthansa four one alfa good evning', 'wien on one three one three five zero lufthansa four one alfa good evening*')
+('standing by cathay zero si', 'stand* by cathay zero si')
+('wien on one three one three five zero lufthansa four one alfa good evning', 'wien on one three one three five zero lufthansa four one alfa good morning*')
+('one four seven four squawk standing by for climb klm one eight four five', 'one four seven four squawk stand* by for climb klm one eight four five')
 ('praha good afternoo', 'praha good afternoon*')
 ('ceed direct elmek', 'proceed* direct elmek')
 ('go ahea', 'go ahead*')
 ('praha good afetrnoon ryan air eight zero eight eight', 'praha good afternoon* ryan air eight zero eight eight')
 ('ood evening lufthansa eight si', 'good* evening lufthansa eight si')
 ('lufthansa eight victor romeo praha radar conact climb flight level three four zero', 'lufthansa eight victor romeo praha radar contact* climb flight level three four zero')
+('prague good evening martinair zero nine five flight level three five zero we are proceeding direct ra', 'prague good evening martinair zero nine five flight level three five zero we are proceed* direct ra')
 ('klm one three seven three hello radar contac', 'klm one three seven three hello radar contact*')
-('rate one thousand five hundred or grea', 'rate one thousand five hundred or greater*')
-('radar good aftenoon eight delta inbound to tusin maintaining three four zero', 'radar good afternoon* eight delta inbound to tusin maintaining three four zero')
-('praha good afternoon condor five two two passing flight lev', 'praha good afternoon condor five two two passing flight level*')
-('godd afternoon thai nine two two praha radar contact descend flight level three zero zero level by rapet', 'good* afternoon thai nine two two praha radar contact descend flight level three zero zero level by rapet')
-('descend flight level one zero zero no speed restricti', 'descend flight level one zero zero no speed restrictions*')
-('lufthansa two victor charlie descend flight level seven zero turn left heading zero six five vectorin for ils approach runway one three', 'lufthansa two victor charlie descend flight level seven zero turn left heading zero six five vectoring* for ils approach runway one three')
-('sky travel one zero three nine praha radar radar cont', 'sky travel one zero three nine praha radar radar contact*')
-('csa seven seven three report establi', 'csa seven seven three report established*')
-('beair one four one praha radar radar conatact climb flight level one two zero', 'beair one four one praha radar radar contact* climb flight level one two zero')
-('csa nine three delta turn right heading two eight zero to intercept cleared ils runway three one report establi', 'csa nine three delta turn right heading two eight zero to intercept cleared ils runway three one report established*')

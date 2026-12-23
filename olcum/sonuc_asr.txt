@@ -1,7 +1,7 @@
 ['data/test-00000-of-00001-3a021115ca23c2a5.parquet', 'data/train-00000-of-00002-4a9602acfde9f517.parquet', 'data/train-00001-of-00002-91082fb03180a296.parquet']
 WER ham 18.50
 WER kalip duzeltmesi 18.50
-ASR metninde rol, kural tek: n=700 ATC orani=0.439 dogruluk=0.717 | ATC dogru=0.919 pilot dogru=0.560 | emin oran=0.634 eminken dogru=0.912
+ASR metninde rol, kural tek: n=700 ATC orani=0.439 dogruluk=0.840 | ATC dogru=0.726 pilot dogru=0.929 | emin oran=0.627 eminken dogru=0.923
 DUZELTILENLER
 csa eight five two ruzyne tower line up runway three one cleared for takeoff wind calm || csa eight mike two ruzyne tower line up runway three one cleared for takeoff wind* calm
 ruzyne tower wizz air four papa uniform ready for depar || tower wizz air four papa uniform ready for departure*
