@@ -1,11 +1,11 @@
 package com.frekans.notu;
 
-/** 16 kHz sesi telsiz konuşmalarına böler: ses yükselince başlar, 0,7 sn sessizlikte biter. */
+/** 16 kHz sesi telsiz konuşmalarına böler: ses yükselince başlar, 0,45 sn sessizlikte biter. */
 final class Segmenter {
     interface Out { void segment(float[] pcm); }
 
     private static final int F = 480;                 // 30 ms
-    private static final int PRE = 10, HANG = 23, MIN = 12, MAX = 25_000 / 30;
+    private static final int PRE = 10, HANG = 15, MIN = 10, MAX = 12_000 / 30;
 
     private final Out out;
     private final float[] frame = new float[F];

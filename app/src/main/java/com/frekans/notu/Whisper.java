@@ -19,6 +19,23 @@ final class Whisper {
     static native void abort(boolean value);
     private static native byte[] run(long handle, float[] pcm, int threads, int audioCtx);
 
+    static int threads = 2;
+
+    /** Bu telefonda en hızlı iş parçacığı sayısını ölçerek seçer (büyük/küçük çekirdekler yüzünden "çok" her zaman hızlı değil). */
+    static void tune(long handle) {
+        float[] x = new float[17600];
+        for (int i = 0; i < x.length; i++) x[i] = (float) (0.05 * Math.sin(i * 0.1));
+        run(handle, x, 2, 384);                     // ısınma
+        long best = Long.MAX_VALUE;
+        int max = Runtime.getRuntime().availableProcessors();
+        for (int n = 2; n <= Math.min(8, max); n += 2) {
+            long t = System.nanoTime();
+            run(handle, x, n, 384);
+            t = System.nanoTime() - t;
+            if (t < best * 0.95) { best = t; threads = n; }
+        }
+    }
+
     static String transcribe(long handle, float[] pcm, boolean fast) {
         // Kısa konuşmada 30 saniyelik pencerenin tamamını işlememek hız kazandırır.
         int ctx = 0;
@@ -28,7 +45,7 @@ final class Whisper {
         }
         // whisper.cpp 1 saniyeden kısa sesi atlar: sessizlikle doldur.
         if (pcm.length < 17600) pcm = java.util.Arrays.copyOf(pcm, 17600);
-        byte[] b = run(handle, pcm, Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors() - 2)), ctx);
+        byte[] b = run(handle, pcm, threads, ctx);
         return b == null ? null : clean(new String(b, StandardCharsets.UTF_8));
     }
 

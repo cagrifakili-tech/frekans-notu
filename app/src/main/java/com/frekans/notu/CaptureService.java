@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit;
 
 public class CaptureService extends Service {
     static final String STOP = "stop", MIC = "mic", CODE = "code", DATA = "data", FAST = "fast";
-    private static final int RATE = 16000, MAX_QUEUE = 40;
+    private static final int RATE = 16000, MAX_QUEUE = 40, GAP = RATE / 3;
 
     private static final class Clip {
         final float[] pcm; final Date at;
@@ -136,18 +136,25 @@ public class CaptureService extends Service {
                 h = Whisper.open(a.getParcelFileDescriptor().getFd(), a.getStartOffset(), a.getLength());
             }
             if (h == 0) throw new IllegalStateException("model açılamadı (bellek yetmiyor olabilir)");
+            Log.status("Telefona göre ayarlanıyor…");
+            Whisper.tune(h);
             Log.status("Dinliyor");
             SimpleDateFormat t = new SimpleDateFormat("HH:mm:ss", Locale.ROOT);
             while (!cancelled && (capturing || !queue.isEmpty())) {
                 Clip c = queue.poll(300, TimeUnit.MILLISECONDS);
                 if (c == null) continue;
+                // Geride kalındıysa bekleyenleri birleştir: 12 saniyeye kadar ses aynı sürede işleniyor.
+                for (Clip n = queue.peek(); n != null && c.pcm.length + GAP + n.pcm.length <= RATE * 12; n = queue.peek()) {
+                    if (queue.remove(n)) c = new Clip(join(c.pcm, n.pcm), c.at);
+                }
                 long t0 = System.currentTimeMillis();
                 String text = Whisper.transcribe(h, c.pcm, fast);
                 if (cancelled) break;
                 if (text != null && !text.isEmpty()) Log.add(this, t.format(c.at) + "  " + text);
-                Log.status(String.format(Locale.ROOT, "%s · son: %.1f sn ses → %.1f sn · sırada %d%s",
-                        capturing ? "Dinliyor" : "Kalanlar yazılıyor", c.pcm.length / (float) RATE,
-                        (System.currentTimeMillis() - t0) / 1000f, queue.size(),
+                Log.status(String.format(Locale.ROOT, "%s · gecikme %.0f sn · %.1f sn ses → %.1f sn işlem (%d çekirdek) · sırada %d%s",
+                        capturing ? "Dinliyor" : "Kalanlar yazılıyor",
+                        (System.currentTimeMillis() - c.at.getTime()) / 1000f - c.pcm.length / (float) RATE, c.pcm.length / (float) RATE,
+                        (System.currentTimeMillis() - t0) / 1000f, Whisper.threads, queue.size(),
                         dropped > 0 ? " · atlanan " + dropped : ""));
             }
             Log.status("Durdu");
@@ -161,6 +168,12 @@ public class CaptureService extends Service {
             stopForeground(STOP_FOREGROUND_REMOVE);
             stopSelf();
         }
+    }
+
+    static float[] join(float[] a, float[] b) {
+        float[] r = java.util.Arrays.copyOf(a, a.length + GAP + b.length);
+        System.arraycopy(b, 0, r, a.length + GAP, b.length);
+        return r;
     }
 
     private Notification notification() {

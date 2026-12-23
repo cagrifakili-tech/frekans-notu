@@ -50,12 +50,13 @@ Java_com_frekans_notu_Whisper_run(JNIEnv *env, jclass, jlong h, jfloatArray pcm,
     p.single_segment = true;
     p.suppress_blank = true;
     p.temperature_inc = 0.0f;   // takılınca tekrar tekrar deneyip telefonu kilitlemesin
-    p.max_tokens = 120;
     p.audio_ctx = audioCtx;
     p.print_progress = p.print_realtime = p.print_timestamps = p.print_special = false;
     p.abort_callback = [](void *) { return g_abort.load(); };
 
     jsize n = env->GetArrayLength(pcm);
+    // Süreye göre üst sınır: model aynı şeyi tekrarlamaya başlarsa zaman kaybettirmesin.
+    p.max_tokens = 16 + (int) (n / 16000.0f * 9);
     jfloat *d = env->GetFloatArrayElements(pcm, nullptr);
     int rc = whisper_full(ctx, p, d, n);
     env->ReleaseFloatArrayElements(pcm, d, JNI_ABORT);
