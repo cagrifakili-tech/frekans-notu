@@ -5,6 +5,7 @@ import com.k2fsa.sherpa.onnx.FeatureConfig;
 import com.k2fsa.sherpa.onnx.OfflineModelConfig;
 import com.k2fsa.sherpa.onnx.OfflineRecognizer;
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig;
+import com.k2fsa.sherpa.onnx.OfflineRecognizerResult;
 import com.k2fsa.sherpa.onnx.OfflineStream;
 import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig;
 import java.io.File;
@@ -15,7 +16,7 @@ import java.util.Arrays;
 
 /** ATC telsiziyle eğitilmiş Parakeet modeli (sherpa-onnx ile, telefonda çalışır). */
 final class Tanima {
-    private static final String SURUM = "parakeet-atc-1";
+    private static final String SURUM = "parakeet-karisim-1";
     private static final String[] DOSYA = {"encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt"};
     private final OfflineRecognizer r;
 
@@ -41,6 +42,8 @@ final class Tanima {
 
     /** Modeli APK'dan bir kez çıkarır. Yarım kalırsa sonraki açılışta baştan alır. */
     private static File kur(Context c) throws IOException {
+        File[] eski = c.getNoBackupFilesDir().listFiles((k, ad) -> ad.startsWith("parakeet-") && !ad.equals(SURUM));
+        if (eski != null) for (File e : eski) { File[] f = e.listFiles(); if (f != null) for (File x : f) x.delete(); e.delete(); }
         File d = new File(c.getNoBackupFilesDir(), SURUM), ok = new File(d, "tamam");
         if (ok.exists()) return d;
         d.mkdirs();
@@ -60,14 +63,43 @@ final class Tanima {
         return d;
     }
 
-    String yaz(float[] pcm) {
+    static final class Yazi {
+        String[] kelime = {};
+        float[] ara = {};             // her kelimeden önceki sessizlik (sn)
+    }
+
+    Yazi yaz(float[] pcm) {
         if (pcm.length < 8000) pcm = Arrays.copyOf(pcm, 8000);
         OfflineStream s = r.createStream();
         try {
             s.acceptWaveform(pcm, 16000);
             r.decode(s);
-            return Rakam.cevir(r.getResult(s).getText());
+            OfflineRecognizerResult x = r.getResult(s);
+            Yazi y = new Yazi();
+            String m = x.getText().trim();
+            if (m.isEmpty()) return y;
+            y.kelime = m.split("\\s+");
+            y.ara = aralar(x.getTokens(), x.getTimestamps(), x.getDurations(), y.kelime.length);
+            return y;
         } finally { s.release(); }
+    }
+
+    /** Parça zamanlarından kelime aralarını çıkarır. Kelime sayısı tutmazsa hepsi 0 (ara bilgisi yok) döner. */
+    static float[] aralar(String[] t, float[] z, float[] d, int n) {
+        float[] a = new float[n];
+        if (t == null || z == null || t.length != z.length) return a;
+        int k = -1;
+        float son = 0;
+        float[] g = new float[n];
+        for (int i = 0; i < t.length; i++) {
+            boolean yeni = t[i].startsWith(" ") || t[i].startsWith("\u2581") || i == 0;
+            if (yeni && !t[i].trim().equals("") || yeni && t[i].length() > 0) {
+                if (++k >= n) return a;
+                g[k] = k == 0 ? 0 : Math.max(0, z[i] - son);
+            }
+            son = z[i] + (d != null && d.length == t.length ? d[i] : 0.08f);
+        }
+        return k == n - 1 ? g : a;
     }
 
     void kapat() { r.release(); }

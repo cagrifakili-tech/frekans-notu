@@ -36,6 +36,7 @@ public class CaptureService extends Service {
     private volatile int dropped;
     private boolean started;
     private MediaProjection projection;
+    private Canli canli;
 
     @Override public IBinder onBind(Intent i) { return null; }
 
@@ -63,6 +64,9 @@ public class CaptureService extends Service {
             AudioRecord rec = recorder(mic);
             started = capturing = Log.running = true;
             new Thread(() -> capture(rec, mic), "ses").start();
+            android.content.SharedPreferences ayar = getSharedPreferences("ayar", MODE_PRIVATE);
+            Telsiz.meydan = Meydan.bul(ayar.getString("meydan", ""));
+            if (!Telsiz.meydan.kod.isEmpty() && ayar.getBoolean("canli", true)) { canli = new Canli(Telsiz.meydan); canli.start(); }
             new Thread(() -> work(), "yazi").start();
         } catch (Exception e) {
             Log.running = false;
@@ -138,13 +142,11 @@ public class CaptureService extends Service {
                 Clip c = queue.poll(300, TimeUnit.MILLISECONDS);
                 if (c == null) continue;
                 long t0 = System.currentTimeMillis();
-                String text = t.yaz(c.pcm);
+                Tanima.Yazi y = t.yaz(c.pcm);
                 if (cancelled) break;
-                if (!text.isEmpty()) {
-                    Telsiz.Sonuc s = telsiz.isle(text, c.at.getTime());
+                for (Telsiz.Sonuc s : telsiz.cozumle(y.kelime, y.ara, c.at.getTime()))
                     Log.add(this, (s.kim == 'K' ? "K" : s.emin ? "" + s.kim : "" + Character.toLowerCase(s.kim))
-                            + "\t" + s.metin + "\t" + s.asil);
-                }
+                            + "\t" + s.metin + "\t" + s.asil + "\t" + s.anahtar + "\t" + s.cagri.replace("*", ""));
                 float ses = c.pcm.length / (float) RATE;
                 Log.status(String.format(Locale.ROOT, "%s · gecikme %.1f sn · %.1f sn ses → %.1f sn işlem · sırada %d%s",
                         capturing ? "Dinliyor" : "Kalanlar yazılıyor",
@@ -159,6 +161,7 @@ public class CaptureService extends Service {
         } finally {
             capturing = false;
             if (t != null) t.kapat();
+            if (canli != null) canli.dur();
             Log.running = false;
             Log.changed();
             stopForeground(STOP_FOREGROUND_REMOVE);

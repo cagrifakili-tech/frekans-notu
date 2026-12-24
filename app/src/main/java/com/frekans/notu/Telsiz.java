@@ -29,7 +29,7 @@ final class Telsiz {
             + "speedway cargolux singapore cathay qantas virgin saudia saudi egyptair elal korean asiana aircanada westjet jazz rouge "
             + "transat porter volaris aeromexico avianca latam copa kestrel oman gulf kuwaiti jetstar scandinavian norwegian norshuttle "
             + "skytravel travelservice lifeguard medevac helicopter piedmont blueridge airbaltic beeline topswiss airfrance dynasty "
-            + "eva springbok ethiopian cedar jordanian thai malaysian indonesia ana japanair allegiant sunwing speedmark");
+            + "eva hawaiian kalitta atlas execjet polar zealand mexicana jetlinx ameriflight compass horizon redwood springbok ethiopian cedar jordanian thai malaysian indonesia ana japanair allegiant sunwing speedmark");
     private static final Set<String> IKINCI = set("air al europe travel shuttle wings jet cargo line lines flot france canada berlin india "
             + "bird baltic china mauritius malta arabia algerie force express star");
     private static final String UNITE = "tower|ground|approach|departure|departures|control|radar|delivery|center|centre|director|apron|"
@@ -124,12 +124,15 @@ final class Telsiz {
         double puan;
         String cagri = "";
         final double[] ek = new double[5];   // kural puanı ve önceki konuşmayla ilgili ölçüler
+        String anahtar = "";   // süzgeç için: çağrı adının numarası (yoksa adı)
+        boolean tahminCagri;   // çağrı adı söylenmedi, önceki konuşmadan alındı
         String sade = "";      // kuralların baktığı sadeleştirilmiş metin
     }
 
     static String duzelt(String s) {
         String[] w = s.trim().split("\\s+"), o = w.clone();
         boolean[] fix = new boolean[w.length];
+        for (int i = 0; i < w.length; i++) fix[i] = w[i].endsWith("*");
         while (true) {
             double best = 0; int bi = -1; String bw = null;
             for (String[] k : KALIP) {
@@ -227,6 +230,28 @@ final class Telsiz {
 
     /** Çağrı adını bulur; [başlangıç, bitiş) kelime sıraları ya da null. */
     static int[] cagri(String[] w, int from) {
+        int[] a = adli(w, from), n = numarali(w, from);
+        return a == null ? n : n == null || a[0] <= n[0] ? a : n;
+    }
+
+    /** ABD'de pilotlar sık sık yalnız numarayı söyler: "4623, cleared to land". Yalnız başta ya da sonda aranır. */
+    private static int[] numarali(String[] w, int from) {
+        if (!meydan.abd) return null;
+        if (from == 0 && w.length > 1 && w[0].matches("[1-9]\\d{2,3}") && !w[1].matches("feet|knots|degrees|miles|left|right|decimal")) {
+            int j = 1;
+            while (j < w.length && j < 3 && ALFA.contains(w[j])) j++;
+            return new int[]{0, j};
+        }
+        int i = w.length - 1;
+        if (i > 0 && i >= from && w[i].matches("[1-9]\\d{2,3}") && !w[i - 1].matches("heading|level|squawk|altitude|qnh|altimeter|maintain|climb|"
+                + "descend|at|to|speed|runway|wind|than|knots|above|below|frequency|on|ground|tower|departure|approach|N")) return new int[]{i, i + 1};
+        return null;
+    }
+
+    static volatile Meydan meydan = Meydan.HEPSI[0];
+    static final Ucaklar ucaklar = new Ucaklar();
+
+    private static int[] adli(String[] w, int from) {
         for (int i = from; i < w.length; i++) {
             // N123AB, G-ABCD, OK-FAO: en az 3 harf kodu/rakam, ilki harf
             if (ALFA.contains(w[i])) {
@@ -327,6 +352,8 @@ final class Telsiz {
         if (c1 != null && c2 != null && c1[0] == 0 && c2[1] == w.length && c2[0] - c1[1] >= 5
                 && w[c1[1] - 1].equals(w[c2[1] - 1]) && w[c1[0]].equals(w[c2[0]])) { r.kim = 'K'; r.emin = false; }
         sonKisi = r.emin ? String.valueOf(r.kim) : "";
+        if (r.cagri.isEmpty() && ms - sonMs < 12000 && !sonCagri.isEmpty()) { r.cagri = sonCagri; r.tahminCagri = true; }
+        r.anahtar = anahtar(r.cagri);
         sonMetin = t; sonMs = ms; sonCagri = r.cagri;
         return r;
     }
@@ -350,6 +377,120 @@ final class Telsiz {
         Set<String> s = new HashSet<>();
         for (int i = 1; i < w.length; i++) { s.add(w[i]); s.add(w[i - 1] + " " + w[i]); }
         return s;
+    }
+
+    /** Aynı uçağın farklı yazılışları birleşsin: "united 790", "unit 790 heavy" → "790"; "november 1 2 a b" → "12ab". */
+    static String anahtar(String c) {
+        StringBuilder b = new StringBuilder();
+        String ilk = "";
+        for (String x : c.toLowerCase(Locale.ROOT).replace("*", "").split("\\s+")) {
+            if (x.isEmpty() || x.equals("heavy") || x.equals("super")) continue;
+            if (Character.isDigit(x.charAt(0))) b.append(x);
+            else if (ALFA.contains(x) && !(ilk.isEmpty() && b.length() == 0)) b.append(x.charAt(0));
+            else if (ilk.isEmpty()) ilk = x;
+        }
+        return b.length() > 0 && Character.isDigit(b.charAt(0)) ? b.toString() : (ilk + " " + b).trim();
+    }
+
+    private static final Set<String> TALIMAT = set("turn climb descend contact monitor taxi hold line cleared cross fly squawk maintain proceed "
+            + "continue reduce increase runway follow give start push vacate stop expedite make wind behind traffic");
+
+    /**
+     * Bitişik söylenmiş konuşmaları ayırır. Yeni konuşma; bir uçağın çağrı adı + talimatla ya da + kule adıyla (ATC), veya
+     * kule adı + çağrı adıyla (pilot) başlar. ara[i]: i. kelimeden önceki sessizlik (sn). Dönen: her parçanın başladığı kelime.
+     */
+    static List<Integer> bol(String[] w, float[] ara) {
+        List<Integer> r = new ArrayList<>();
+        r.add(0);
+        int son = 0;
+        for (int i = 1; i < w.length; i++) {
+            boolean yeni = false;
+            if (i - son >= 2) {
+                int[] c = adli(w, i);
+                boolean burada = c != null && c[0] == i && !onek(w, i);
+                if (burada && c[1] < w.length) {
+                    String x = w[c[1]];
+                    // Sıra "…çağrı adı | çağrı adı talimat" ya da "talimat … | çağrı adı talimat"
+                    yeni = TALIMAT.contains(x) || kuleAdi(w, c[1]) > 0;
+                    int[] d = adli(w, c[1]);
+                    if (!yeni && d != null && d[0] == c[1]) { r.add(c[1]); son = c[1]; i = c[1]; continue; }   // iki çağrı adı yan yana
+                    // Geri okumanın sonundaki çağrı adı + yeni talimat karışmasın: arada belirgin sessizlik varsa orada böl.
+                    if (yeni && ara[c[1]] >= 0.3f && ara[c[1]] > ara[i] + 0.1f && kuleAdi(w, c[1]) == 0) { r.add(c[1]); son = c[1]; i = c[1]; continue; }
+                }
+                int k = kuleAdi(w, i);
+                if (!yeni && k > 0 && !w[i - 1].matches("contact|monitor|call|to|with|for|the") && i + k < w.length) {
+                    int[] d = adli(w, i + k);
+                    int[] e = adli(w, son);
+                    boolean cagriBitti = e != null && sonCagriSonu(w, son, i) == i;
+                    yeni = d != null && d[0] == i + k && !cagriBitti;
+                }
+                if (!yeni && ara[i] >= 0.6f) yeni = true;
+            }
+            if (yeni) { r.add(i); son = i; }
+        }
+        return r;
+    }
+
+    private static boolean onek(String[] w, int i) { return w[i - 1].matches("contact|monitor|follow|behind|traffic|the|a|for|and|to|via|direct|departing|landing|company"); }
+
+    private static int sonCagriSonu(String[] w, int from, int to) {
+        int s = -1;
+        for (int[] c = adli(w, from); c != null && c[1] <= to; c = adli(w, c[1])) s = c[1];
+        return s;
+    }
+
+    /** i'den başlayan istasyon adının uzunluğu ("tower", "kennedy tower", "san francisco tower"); yoksa 0. */
+    private static int kuleAdi(String[] w, int i) {
+        for (int n = 0; n < 3 && i + n < w.length; n++) {
+            if (w[i + n].matches("tower|ground|approach|departure|radar|center|delivery")) return n + 1;
+            if (num(w[i + n]) || KELIME.contains(w[i + n]) || ALFA.contains(w[i + n])) return 0;
+        }
+        return 0;
+    }
+
+    /** Bir ses parçasının tamamı: sayılar, meydan adları, konuşma ayırma, kalıp düzeltme, konuşan. ara null olabilir. */
+    List<Sonuc> cozumle(String[] ham, float[] ara, long ms) {
+        List<Rakam.Parca> p = Rakam.cevir(ham);
+        List<Sonuc> o = new ArrayList<>();
+        if (p.isEmpty()) return o;
+        String[] y = new String[p.size()];
+        for (int i = 0; i < y.length; i++) y[i] = p.get(i).yazi;
+        meydan.duzelt(y);
+        // Canlı uçak listesi: çağrı adının listedeki açık karşılığını yaz. "united 79" → "united 790*"
+        String[] z = new String[y.length];
+        for (int i = 0; i < y.length; i++) z[i] = y[i].isEmpty() ? "-" : y[i].contains(" ") ? "-" : y[i].replace("*", "");
+        for (int[] c = cagri(z, 0); c != null; c = c[1] < z.length ? cagri(z, c[1]) : null) {
+            String d = String.join(" ", Arrays.copyOfRange(z, c[0], c[1])), g = ucaklar.bul(d);
+            if (g == null || g.equals(d.replace(" heavy", ""))) continue;
+            boolean agir = z[c[1] - 1].equals("heavy");
+            StringBuilder q = new StringBuilder();
+            for (String x : g.split(" ")) q.append(q.length() > 0 ? " " : "").append(x).append((" " + d + " ").contains(" " + x + " ") ? "" : "*");
+            y[c[0]] = q + (agir ? " heavy" : "");
+            for (int i = c[0] + 1; i < c[1]; i++) y[i] = "";
+        }
+        // Düzeltme bir yere birden çok kelime koyabilir; aynı anda ham karşılığını da taşı.
+        List<String> k = new ArrayList<>(), h = new ArrayList<>();
+        List<Float> a = new ArrayList<>();
+        for (int i = 0; i < y.length; i++) {
+            float bos = ara == null ? 0 : ara[p.get(i).bas];
+            String[] q = y[i].isEmpty() ? new String[]{""} : y[i].split(" ");
+            for (int j = 0; j < q.length; j++) { k.add(q[j]); h.add(j == 0 ? p.get(i).yazi : ""); a.add(j == 0 ? bos : 0f); }
+        }
+        for (int i = k.size() - 1; i >= 0; i--) if (k.get(i).isEmpty()) {          // boş kalan yer: ham kelimeyi öncekine kat
+            if (i > 0) h.set(i - 1, (h.get(i - 1) + " " + h.get(i)).trim());
+            k.remove(i); h.remove(i); a.remove(i);
+        }
+        String[] w = new String[k.size()];
+        float[] f = new float[w.length];
+        for (int i = 0; i < w.length; i++) { w[i] = k.get(i).replace("*", ""); f[i] = a.get(i); }
+        List<Integer> bas = bol(w, f);
+        for (int i = 0; i < bas.size(); i++) {
+            int s = bas.get(i), e = i + 1 < bas.size() ? bas.get(i + 1) : w.length;
+            Sonuc r = isle(String.join(" ", k.subList(s, e)), ms + i * 1000L);
+            r.asil = String.join(" ", h.subList(s, e)).replaceAll("\\s+", " ").trim();
+            o.add(r);
+        }
+        return o;
     }
 
     private static int kelimeSira(String t, int at) {

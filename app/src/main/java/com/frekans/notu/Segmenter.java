@@ -1,11 +1,11 @@
 package com.frekans.notu;
 
-/** 16 kHz sesi telsiz konuşmalarına böler: ses yükselince başlar, 0,45 sn sessizlikte biter. */
+/** 16 kHz sesi telsiz konuşmalarına böler: ses yükselince başlar, kısa sessizlikte biter; uzun konuşmada ilk küçük arada böler. */
 final class Segmenter {
     interface Out { void segment(float[] pcm); }
 
     private static final int F = 480;                 // 30 ms
-    private static final int PRE = 10, HANG = 15, MIN = 10, MAX = 12_000 / 30;
+    private static final int PRE = 10, HANG = 12, KISA = 5, UZUN = 9_000 / 30, MIN = 10, MAX = 20_000 / 30;
 
     private final Out out;
     private final float[] frame = new float[F];
@@ -51,7 +51,7 @@ final class Segmenter {
         System.arraycopy(frame, 0, seg, segN, F);
         segN += F; frames++;
         if (voice) { loud++; quiet = 0; } else quiet++;
-        if (quiet >= HANG || frames >= MAX) flush();
+        if (quiet >= (frames > UZUN ? KISA : HANG) || frames >= MAX) flush();
     }
 
     void flush() {
