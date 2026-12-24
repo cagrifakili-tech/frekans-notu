@@ -34,7 +34,7 @@ jobs:
       - if: steps.c.outputs.cache-hit != 'true'
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
-          git clone -q --depth 1 --branch v2.0.4 https://github.com/k2-fsa/sherpa-onnx s
+          git clone -q https://github.com/k2-fsa/sherpa-onnx --filter=blob:none s && git -C s checkout -q 9992167630b02e43effa8f925330d575740372f9
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install -q "nemo_toolkit[asr]" kaldi-native-fbank librosa soundfile onnx==1.23.2 onnxruntime==1.31.1
           cd s/scripts/nemo/parakeet-tdt-0.6b-v3
