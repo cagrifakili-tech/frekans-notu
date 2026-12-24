@@ -273,7 +273,8 @@ final class Telsiz {
                     && !UNIT.contains(w[j]))) j++;
             int s = j;
             while (j < w.length && (num(w[j]) || ALFA.contains(w[j])) && j - s < 5 && !w[j].equals("decimal") && !w[j].equals("point")) j++;
-            boolean yer = j < w.length && (w[j].equals("decimal") || w[j].equals("point"));
+            boolean yer = j < w.length && (w[j].equals("decimal") || w[j].equals("point"))
+                    || s < w.length && num(w[s]) && (w[s].indexOf('.') >= 0 || w[s].length() > 5);   // frekans, çağrı adı değil
             if (j > s && !yer) {
                 if (j < w.length && w[j].equals("heavy")) j++;
                 return new int[]{i, j};
@@ -291,7 +292,7 @@ final class Telsiz {
         Sonuc r = new Sonuc();
         r.asil = ham;
         r.metin = duzelt(ham);
-        String t = r.metin.toLowerCase(Locale.ROOT).replace("*", "").replaceAll("[.,?!;:]", " ").replaceAll("\\s+", " ").trim();
+        String t = r.metin.toLowerCase(Locale.ROOT).replace("*", "").replaceAll("[,?!;:]|\\.(?!\\d)", " ").replaceAll("\\s+", " ").trim();
         String[] w = t.split(" ");
         double v = 0;
 

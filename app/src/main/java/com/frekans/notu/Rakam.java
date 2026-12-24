@@ -60,6 +60,9 @@ final class Rakam {
             } else if (x.equals("hundred") && g.length() == 1 && !g.equals("0")) {
                 o.add(new Parca(g + "00", i, j + 1));
                 i = j + 1;
+            } else if (g.matches("1(1[89]|2\\d|3[0-6])\\d\\d[05]")) {         // 133860 → 133.860: ondalık söylenmeden okunan frekans
+                o.add(new Parca(g.substring(0, 3) + "." + g.substring(3), i, j));
+                i = j;
             } else {
                 int n = once.equals("heading") || once.equals("level") ? 3 : once.equals("runway") ? 2 : once.equals("squawk") ? 4
                         : once.equals("qnh") || once.equals("altimeter") ? (g.startsWith("1") ? 4 : once.equals("qnh") ? 3 : 4) : g.length();

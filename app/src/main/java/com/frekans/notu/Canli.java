@@ -32,7 +32,7 @@ final class Canli extends Thread {
                 "https://api.adsb.lol/v2/lat/%.3f/lon/%.3f/dist/30", m.enlem, m.boylam)).openConnection();
         c.setConnectTimeout(8000);
         c.setReadTimeout(8000);
-        c.setRequestProperty("User-Agent", "KALP-Android/0.6 (github.com/cagrifakili-tech/frekans-notu)");
+        c.setRequestProperty("User-Agent", "KALP-Android/0.7 (github.com/cagrifakili-tech/frekans-notu)");
         try (InputStream i = c.getInputStream()) {
             ByteArrayOutputStream o = new ByteArrayOutputStream();
             byte[] b = new byte[16384];

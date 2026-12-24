@@ -16,7 +16,7 @@ import java.util.Arrays;
 
 /** ATC telsiziyle eğitilmiş Parakeet modeli (sherpa-onnx ile, telefonda çalışır). */
 final class Tanima {
-    private static final String SURUM = "parakeet-karisim-1";
+    private static final String SURUM = "parakeet-karisim-06";
     private static final String[] DOSYA = {"encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt"};
     private final OfflineRecognizer r;
 

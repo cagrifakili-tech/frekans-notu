@@ -150,7 +150,7 @@ public class CaptureService extends Service {
                 float ses = c.pcm.length / (float) RATE;
                 Log.status(String.format(Locale.ROOT, "%s · gecikme %.1f sn · %.1f sn ses → %.1f sn işlem · sırada %d%s",
                         capturing ? "Dinliyor" : "Kalanlar yazılıyor",
-                        (System.currentTimeMillis() - c.at.getTime()) / 1000f - ses, ses,
+                        Math.max(0, (System.currentTimeMillis() - c.at.getTime()) / 1000f - ses), ses,
                         (System.currentTimeMillis() - t0) / 1000f, queue.size(),
                         dropped > 0 ? " · atlanan " + dropped : ""));
             }
