@@ -13,80 +13,107 @@ jobs:
       - id: s
         run: |
           if [ -f kaynak.zip ]; then
-            unzip -qo kaynak.zip && git rm -q --cached kaynak.zip && rm kaynak.zip
+            mv kaynak.zip /tmp/ && git rm -qr --cached . && git reset -q -- .github && find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+            unzip -qo /tmp/kaynak.zip
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A && git commit -qm "Kaynak kodu güncelle" && git push
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-  apk:
-    needs: kaynak
+  model:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { flavor: hizli,  task: assembleHizliRelease,  repo: san2003m/whisper-small-atc, quant: q8_0 }
-          - { flavor: hassas, task: assembleHassasRelease, repo: jacktol/whisper-medium.en-fine-tuned-for-ATC, quant: q8_0 }
-    env: { WHISPER: "${{ github.workspace }}/whisper.cpp" }
+    timeout-minutes: 60
+    steps:
+      - id: c
+        uses: actions/cache@v4
+        with: { path: m, key: parakeet-atc-1 }
+      - if: steps.c.outputs.cache-hit != 'true'
+        uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
+          git clone -q --depth 1 --branch v2.0.4 https://github.com/k2-fsa/sherpa-onnx s
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "nemo_toolkit[asr]" kaldi-native-fbank librosa soundfile onnx==1.23.2 onnxruntime==1.31.1
+          cd s/scripts/nemo/parakeet-tdt-0.6b-v3
+          curl -fsSL -o parakeet-tdt-0.6b-v3.nemo https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC/resolve/main/parakeet-tdt-0.6b-v3-finetuned-for-ATC.nemo
+          python export_onnx.py
+          mkdir -p "$GITHUB_WORKSPACE/m"; cp encoder.int8.onnx decoder.int8.onnx joiner.int8.onnx tokens.txt "$GITHUB_WORKSPACE/m/"
+      - run: ls -lh m && test $(stat -c %s m/encoder.int8.onnx) -gt 500000000
+      - uses: actions/upload-artifact@v4
+        with: { name: model, path: m, compression-level: 0, retention-days: 3 }
+
+  apk:
+    needs: [kaynak, model]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { tur: [telefon, sinav] } }
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ needs.kaynak.outputs.sha }}" }
-      - run: git clone --depth 1 --branch v1.8.3 https://github.com/ggml-org/whisper.cpp "$WHISPER"
+      - uses: actions/download-artifact@v4
+        with: { name: model, path: app/src/main/assets/model }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.11" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.10.2" }
-
-      - name: ATC modelini indir ve küçült
+      - run: |
+          mkdir -p app/libs
+          curl -fsSL -o app/libs/sherpa-onnx.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar
+          gradle --no-daemon assembleRelease ${{ matrix.tur == 'sinav' && '-Psinav' || '' }}
+          cp app/build/outputs/apk/release/*.apk KALP.apk; ls -lh KALP.apk; unzip -l KALP.apk | grep -E "\.so|model/|agirlik"
+      # Sınama: gerçek Android'de aç, hazır bir ATC kaydını yazdır.
+      - if: matrix.tur == 'sinav'
         run: |
-          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -q "transformers<5" safetensors numpy huggingface_hub
-          pip install -q --no-deps openai-whisper
-          python -c "from huggingface_hub import snapshot_download as d; d('${{ matrix.repo }}', local_dir='hf', allow_patterns=['*.json','*.safetensors'])"
-          MEL=$(python -c "import importlib.util as u,os; print(os.path.dirname(os.path.dirname(u.find_spec('whisper').origin)))")
-          mkdir -p ggml-out app/src/${{ matrix.flavor }}/assets
-          python "$WHISPER/models/convert-h5-to-ggml.py" hf "$MEL" ggml-out
-          cmake -S "$WHISPER" -B host -DCMAKE_BUILD_TYPE=Release -DWHISPER_BUILD_TESTS=OFF
-          cmake --build host -j
-          Q=$(find host/bin -name '*quantize' -type f | head -1)
-          "$Q" ggml-out/ggml-model.bin app/src/${{ matrix.flavor }}/assets/model.bin ${{ matrix.quant }}
-          echo "Deneme (JFK örneği):"
-          host/bin/whisper-cli -m app/src/${{ matrix.flavor }}/assets/model.bin -l en -f "$WHISPER/samples/jfk.wav"
-          rm -rf hf ggml-out host
-          ls -lh app/src/${{ matrix.flavor }}/assets
-
-      - name: Yerel kütüphane
-        run: |
-          NDK=${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}
-          mkdir -p app/src/main/jniLibs/arm64-v8a
-          for v in "atc:armv8-a" "atc_v82:armv8.2-a+dotprod+fp16"; do
-            n=${v%%:*}
-            cmake -S native -B "nb-$n" -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
-              -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 -DANDROID_STL=c++_static \
-              -DCMAKE_BUILD_TYPE=Release -DWHISPER_DIR="$WHISPER" -DLIB_NAME=$n -DGGML_CPU_ARM_ARCH="${v#*:}"
-            cmake --build "nb-$n" -j
-            cp "nb-$n/lib$n.so" app/src/main/jniLibs/arm64-v8a/
-          done
-
-      - name: APK
-        run: |
-          gradle --no-daemon ${{ matrix.task }}
-          cp app/build/outputs/apk/${{ matrix.flavor }}/release/*.apk KALP-${{ matrix.flavor }}.apk
-          ls -lh *.apk
-      - uses: actions/upload-artifact@v4
-        with: { name: "KALP-${{ matrix.flavor }}", path: "KALP-${{ matrix.flavor }}.apk", compression-level: 0 }
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          pip install -q pyarrow soundfile numpy huggingface_hub
+          python3 - <<'P'
+          import io,soundfile as sf,pyarrow.parquet as pq
+          from huggingface_hub import HfApi,hf_hub_download
+          R='jacktol/ATC-ASR-Dataset'; f=[x for x in HfApi().list_repo_files(R,repo_type='dataset') if 'test' in x and x.endswith('.parquet')][0]
+          r=[x for x in pq.read_table(hf_hub_download(R,f,repo_type='dataset')).to_pylist() if 60<len(x['text'])<110][3]
+          x,sr=sf.read(io.BytesIO(r['audio']['bytes']),dtype='float32'); assert sr==16000; x.astype('<f4').tofile('sinav.f32'); print('BEKLENEN',r['text'],len(x)/sr,'sn')
+          P
+          cat > dene.sh <<'S'
+          adb root; sleep 5; adb wait-for-device
+          adb install -r KALP.apk && rm KALP.apk
+          P=com.frekans.notu.hizli
+          adb shell pm grant $P android.permission.RECORD_AUDIO
+          adb shell am start -n $P/com.frekans.notu.MainActivity; sleep 5
+          adb push sinav.f32 /data/data/$P/files/sinav.f32 || (adb shell mkdir -p /data/data/$P/files; adb push sinav.f32 /data/data/$P/files/sinav.f32)
+          adb shell setenforce 0
+          adb shell chmod 777 /data/data/$P/files/sinav.f32
+          adb shell am start-foreground-service -n $P/com.frekans.notu.CaptureService --ez mic true
+          for i in $(seq 1 60); do sleep 5; adb logcat -d -s KALP | grep -qE "SATIR|Hata|hata" && break; done
+          sleep 3; adb shell dumpsys meminfo $P | grep -E "TOTAL|Native Heap" | head -4
+          adb exec-out screencap -p > ekran.png
+          adb logcat -d -s KALP AndroidRuntime sherpa-onnx | tail -40
+          adb logcat -d -s KALP | grep -q SATIR
+          S
+      - if: matrix.tur == 'sinav'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          ram-size: 6144M
+          disk-size: 8G
+          script: bash dene.sh
+      - if: always() && matrix.tur == 'sinav'
+        uses: actions/upload-artifact@v4
+        with: { name: ekran, path: ekran.png }
+      - if: matrix.tur == 'telefon'
+        uses: actions/upload-artifact@v4
+        with: { name: KALP, path: KALP.apk, compression-level: 0 }
 
   yayin:
     needs: [kaynak, apk]
-    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
-        with: { merge-multiple: true }
+        with: { name: KALP }
       - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
-        run: gh release create "v${{ github.run_number }}" *.apk --target "${{ needs.kaynak.outputs.sha }}" --title "KALP v${{ github.run_number }}" --notes "hizli = küçük model, hassas = büyük model"
+        run: gh release create "v${{ github.run_number }}" KALP.apk --target "${{ needs.kaynak.outputs.sha }}" --title "KALP v${{ github.run_number }}" --notes "Parakeet ATC modeli, Android 10+"
