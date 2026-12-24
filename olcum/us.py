@@ -33,15 +33,30 @@ us=[r for r in us if len(r['x'])>16000][:90]; w('US klip',len(us),'toplam sn',in
 for k,L in (('eu',eu),('us',us)):
     os.makedirs(k,exist_ok=True)
     for i,r in enumerate(L): sf.write(f'{k}/{i:03d}.wav',r['x'],16000)
-from transformers import WhisperProcessor,WhisperForConditionalGeneration
-M='thomaseibner/whisper-large-v3-turbo-us-atc-v3'
-try: P=WhisperProcessor.from_pretrained(M)
-except Exception: P=WhisperProcessor.from_pretrained('openai/whisper-large-v3-turbo')
-m=WhisperForConditionalGeneration.from_pretrained(M,torch_dtype=torch.float32).eval(); ref=[]
-for r in us:
-    f=P(r['x'],sampling_rate=16000,return_tensors='pt').input_features
-    with torch.no_grad(): ref.append(P.batch_decode(m.generate(f,language='en',task='transcribe',max_new_tokens=200),skip_special_tokens=True)[0])
-del m
+def referans():
+    from huggingface_hub import snapshot_download
+    for M in ('thomaseibner/whisper-large-v3-turbo-us-atc-v3','thomaseibner/whisper-large-v3-turbo-us-atc-v2'):
+        F=HfApi().list_repo_files(M); w(M,F[:40])
+        bn=[f for f in F if f.endswith('model.bin')]
+        try:
+            if bn:
+                from faster_whisper import WhisperModel
+                d=os.path.join(snapshot_download(M),os.path.dirname(bn[0])); m=WhisperModel(d,device='cpu',compute_type='int8',cpu_threads=4)
+                return [' '.join(x.text.strip() for x in m.transcribe(r['x'],language='en',beam_size=5,condition_on_previous_text=False)[0]) for r in us]
+            from transformers import WhisperProcessor,WhisperForConditionalGeneration
+            P=WhisperProcessor.from_pretrained('openai/whisper-large-v3-turbo'); st=[f for f in F if f.endswith('.safetensors')]
+            if any('adapter' in f for f in st):
+                from peft import PeftModel
+                m=PeftModel.from_pretrained(WhisperForConditionalGeneration.from_pretrained('openai/whisper-large-v3-turbo'),M).merge_and_unload()
+            else: m=WhisperForConditionalGeneration.from_pretrained(M,subfolder=os.path.dirname(st[0]) if st else '')
+            m=m.float().eval(); o=[]
+            for r in us:
+                f=P(r['x'],sampling_rate=16000,return_tensors='pt').input_features
+                with torch.no_grad(): o.append(P.batch_decode(m.generate(f,language='en',task='transcribe',max_new_tokens=200),skip_special_tokens=True)[0])
+            return o
+        except Exception as e: w('REFERANS OLMADI',M,repr(e)[:300])
+    return ['']*len(us)
+ref=referans()
 import nemo.collections.asr as A
 ft=A.models.ASRModel.restore_from(hf_hub_download('qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC','parakeet-tdt-0.6b-v3-finetuned-for-ATC.nemo'),map_location='cpu').eval()
 bs=A.models.ASRModel.from_pretrained('nvidia/parakeet-tdt-0.6b-v3',map_location='cpu').eval()
