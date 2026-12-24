@@ -24,6 +24,7 @@ final class Log {
     }
 
     static synchronized void add(Context c, String line) {
+        if (c.getResources().getBoolean(R.bool.sinav)) android.util.Log.i("KALP", "SATIR " + line);
         try (FileOutputStream o = new FileOutputStream(file(c), true)) {
             o.write((line + "\n").getBytes(StandardCharsets.UTF_8));
         } catch (Exception e) { status = "Kaydedilemedi: " + e.getMessage(); }
@@ -32,7 +33,7 @@ final class Log {
 
     static synchronized void clear(Context c) { file(c).delete(); changed(); }
 
-    static void status(String s) { status = s; changed(); }
+    static void status(String s) { android.util.Log.i("KALP", s); status = s; changed(); }
 
     static void changed() { UI.post(() -> { if (listener != null) listener.run(); }); }
 }

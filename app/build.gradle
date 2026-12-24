@@ -1,15 +1,19 @@
 plugins { id "com.android.application" }
 
+def sinav = project.hasProperty("sinav")      // yalnız otomatik sınama derlemesi
+
 android {
     namespace "com.frekans.notu"
     compileSdk 35
     defaultConfig {
-        applicationId "com.frekans.notu"
+        applicationId "com.frekans.notu.hizli"   // önceki "Hızlı" sürümün üstüne kurulsun
         minSdk 29
         targetSdk 34
-        versionCode 3
-        versionName "0.3"
-        ndk { abiFilters "arm64-v8a" }
+        versionCode 4
+        versionName "0.4"
+        resValue "string", "app_name", "KALP"
+        resValue "bool", "sinav", sinav.toString()
+        ndk { abiFilters(*(sinav ? ["x86_64"] : ["arm64-v8a"])) }
     }
     // Hazır anahtar: her derlemede aynı imza olsun, güncelleme üstüne kurulabilsin.
     signingConfigs {
@@ -21,13 +25,13 @@ android {
         }
     }
     buildTypes { release { minifyEnabled false; signingConfig signingConfigs.kisisel } }
-    flavorDimensions "model"
-    productFlavors {
-        hizli  { dimension "model"; applicationIdSuffix ".hizli";  resValue "string", "app_name", "KALP (Hızlı)" }
-        hassas { dimension "model"; applicationIdSuffix ".hassas"; resValue "string", "app_name", "KALP (Hassas)" }
-    }
-    // Model sıkıştırılmasın ki APK içinden doğrudan okunabilsin.
-    androidResources { noCompress "bin" }
+    androidResources { noCompress "onnx" }
     lint { checkReleaseBuilds false; abortOnError false }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    packaging { jniLibs { excludes += ["**/libsherpa-onnx-c-api.so", "**/libsherpa-onnx-cxx-api.so"] } }
+}
+
+dependencies {
+    implementation files("libs/sherpa-onnx.aar")
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:2.0.21"
 }

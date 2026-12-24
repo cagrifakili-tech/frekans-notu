@@ -64,6 +64,11 @@ final class Telsiz {
             + "unknown until up us use vacate vacated vacating variable vector vectors vectoring verify vfr ifr via vicinity visibility visual vmc "
             + "vor wait waiting wake want warning was way we weather west westbound what when where which while will wilco wind with within "
             + "without wrong yes you your");
+    /** Herkese açık brevity kelimeleri (ATP 1-02.1 türü listeler): yanlış yazım sanılıp değiştirilmesin, çağrı adı sanılmasın. */
+    static final Set<String> BREVITY = set("tally visual blind joy bingo joker angels cherubs bogey fence bullseye pigeons anchor marshal "
+            + "pancake posit feet wet dry playtime buster saunter divert scramble homeplate rtb parrot strangle sweet sour tanker texaco "
+            + "eyeball padlocked popeye judy minimize ziplip pogo kick saddled stripped echelon abreast bandit nordo wingman flight "
+            + "recovery overhead initial formation refueling tac tacan");
     /** Yanlış düzeltilirse anlamı tersine çevirebilecek kelimeler: asla tahminle yazılmaz. */
     static final Set<String> KRITIK = set("left right climb descend climbing descending cleared not negative affirm above below up down cancel "
             + "land landing takeoff take cross crossing short unable north south east west no before after stop go increase reduce first second "
@@ -156,7 +161,8 @@ final class Telsiz {
 
     /** Gerçek bir telsiz kelimesi mi? "standing", "proceeding" gibi çekimler de öyledir; dokunulmaz. */
     private static boolean bilinen(String g) {
-        if (KRITIK.contains(g) || KELIME.contains(g) || num(g) || ALFA.contains(g) || SIRKET.contains(g) || UNIT.contains(g)) return true;
+        if (KRITIK.contains(g) || KELIME.contains(g) || num(g) || ALFA.contains(g) || SIRKET.contains(g) || UNIT.contains(g)
+                || BREVITY.contains(g)) return true;
         if (g.length() < 6 || !g.endsWith("ing")) return false;
         String k = g.substring(0, g.length() - 3);
         return KELIME.contains(k) || KELIME.contains(k + "e") || KELIME.contains(k.substring(0, k.length() - 1));
@@ -235,7 +241,7 @@ final class Telsiz {
                 i = Math.max(i, j - 1);
                 continue;
             }
-            boolean ad = SIRKET.contains(w[i]) || w[i].equals("air") && i + 1 < w.length && (num(w[i + 1]) || IKINCI.contains(w[i + 1]) || !KELIME.contains(w[i + 1])) || w[i].length() > 2 && !num(w[i]) && !KELIME.contains(w[i]) && !UNIT.contains(w[i]);
+            boolean ad = SIRKET.contains(w[i]) || w[i].equals("air") && i + 1 < w.length && (num(w[i + 1]) || IKINCI.contains(w[i + 1]) || !KELIME.contains(w[i + 1])) || w[i].length() > 2 && !num(w[i]) && !KELIME.contains(w[i]) && !BREVITY.contains(w[i]) && !UNIT.contains(w[i]);
             if (!ad) continue;
             int j = i + 1;
             while (j < w.length && j - i < 3 && (SIRKET.contains(w[j]) || IKINCI.contains(w[j]) || !num(w[j]) && !KELIME.contains(w[j]) && !ALFA.contains(w[j])

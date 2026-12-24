@@ -1,5 +1,5 @@
 build/
 .gradle/
 *.apk
-model.bin
-jniLibs/
+*.aar
+app/src/main/assets/model/

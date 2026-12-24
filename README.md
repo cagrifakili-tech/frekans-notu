@@ -6,9 +6,7 @@ Telefonda çalan ya da mikrofondan gelen İngilizce havacılık telsizini, inter
 
 ## APK'yı alma
 1. Projeyi `main` dalına yükle. GitHub Actions derlemeyi kendisi başlatır.
-2. İş bitince **Releases** sayfasından APK'yı telefona indir ve kur.
-   - `hizli`: küçük model, önce bunu dene.
-   - `hassas`: büyük model, güçlü telefon ister.
+2. İş bitince **Releases** sayfasından `KALP.apk` dosyasını telefona indir ve kur. İlk açılış için yaklaşık 1 GB boş alan gerekir.
 
 ## LiveATC ile kullanım
 1. Uygulamada **Başlat**'a bas, ekran/ses yakalama iznini ver. Görüntü kaydedilmez, yalnızca ses işlenir.
@@ -23,8 +21,7 @@ Uygulama LiveATC'ye kendisi bağlanmaz. LiveATC yayınların üçüncü taraf uy
 
 ## Kullanılanlar
 - `app/src/main/assets/agirlik.txt`: UWB-ATCC derlemesinden (Jzuluaga/uwb_atcc, CC BY-NC-SA 4.0) öğrenilmiştir, aynı lisansla; ticari kullanma
-- whisper.cpp (MIT)
-- san2003m/whisper-small-atc (Apache-2.0; eğitim verisi CC BY-NC-SA, ticari kullanma)
-- jacktol/whisper-medium.en-fine-tuned-for-ATC (MIT)
+- sherpa-onnx (Apache-2.0)
+- qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC (MIT; temel model NVIDIA parakeet-tdt-0.6b-v3, CC BY 4.0; eğitim verisi jacktol/ATC-ASR-Dataset)
 
 `app/kisisel.jks` kişisel kurulum için hazır imza anahtarıdır. Uygulamayı mağazada yayımlayacaksan kendi anahtarını üret.

@@ -31,7 +31,7 @@ public class MainActivity extends Activity {
     private TextView status, text;
     private ScrollView scroll;
     private Button go;
-    private Switch mic, fast, asil;
+    private Switch mic, asil;
     private String gosterilen = "";
     private ProgressBar meter;
     private SharedPreferences prefs;
@@ -65,9 +65,7 @@ public class MainActivity extends Activity {
         root.addView(scroll, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
 
         mic = toggle("Mikrofondan dinle (telefon sesi yakalanamıyorsa)", "mic", false);
-        fast = toggle("Hızlı işleme (yazı bozuksa kapat)", "fast", true);
         root.addView(mic);
-        root.addView(fast);
         asil = toggle("Modelin düzeltilmemiş yazısını göster", "asil", false);
         asil.setOnClickListener(v -> refresh());
         root.addView(asil);
@@ -94,7 +92,6 @@ public class MainActivity extends Activity {
         status.setText(Log.status);
         go.setText(Log.running ? "Durdur" : "Başlat");
         mic.setEnabled(!Log.running);
-        fast.setEnabled(!Log.running);
         String all = Log.read(this);
         if (all.length() > 20000) all = "…" + all.substring(all.length() - 20000);
         if (all.isEmpty()) all = "Başlat'a bas, sonra LiveATC'yi tarayıcıda açıp yayını çal.";
@@ -162,8 +159,7 @@ public class MainActivity extends Activity {
     }
 
     private void launch(Intent extras) {
-        startForegroundService(new Intent(this, CaptureService.class).putExtras(extras)
-                .putExtra(CaptureService.FAST, fast.isChecked()));
+        startForegroundService(new Intent(this, CaptureService.class).putExtras(extras));
     }
 
     private void stop() { startService(new Intent(this, CaptureService.class).setAction(CaptureService.STOP)); }

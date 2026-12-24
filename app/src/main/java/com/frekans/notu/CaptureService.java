@@ -7,7 +7,6 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
-import android.content.res.AssetFileDescriptor;
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioPlaybackCaptureConfiguration;
@@ -24,8 +23,8 @@ import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.TimeUnit;
 
 public class CaptureService extends Service {
-    static final String STOP = "stop", MIC = "mic", CODE = "code", DATA = "data", FAST = "fast";
-    private static final int RATE = 16000, MAX_QUEUE = 40, GAP = RATE / 3;
+    static final String STOP = "stop", MIC = "mic", CODE = "code", DATA = "data";
+    private static final int RATE = 16000, MAX_QUEUE = 40;
 
     private static final class Clip {
         final float[] pcm; final Date at;
@@ -44,12 +43,12 @@ public class CaptureService extends Service {
         if (in == null || STOP.equals(in.getAction())) {
             if (!started) { stopSelf(); return START_NOT_STICKY; }
             if (capturing) { capturing = false; Log.status("Kalanlar yazılıyor… (iptal için tekrar bas)"); }
-            else { cancelled = true; Whisper.abort(true); }
+            else { cancelled = true; }
             return START_NOT_STICKY;
         }
         if (started) return START_NOT_STICKY;
 
-        boolean mic = in.getBooleanExtra(MIC, false), fast = in.getBooleanExtra(FAST, true);
+        boolean mic = in.getBooleanExtra(MIC, false);
         try {
             startForeground(1, notification(), mic ? ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
                     : ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
@@ -64,7 +63,7 @@ public class CaptureService extends Service {
             AudioRecord rec = recorder(mic);
             started = capturing = Log.running = true;
             new Thread(() -> capture(rec, mic), "ses").start();
-            new Thread(() -> work(fast), "yazi").start();
+            new Thread(() -> work(), "yazi").start();
         } catch (Exception e) {
             Log.running = false;
             Log.status("Başlatılamadı: " + e.getMessage());
@@ -126,51 +125,40 @@ public class CaptureService extends Service {
         }
     }
 
-    private void work(boolean fast) {
-        long h = 0;
+    private void work() {
+        Tanima t = null;
         try {
             Log.status("Model yükleniyor…");
-            Whisper.abort(false);
-            try (AssetFileDescriptor a = getAssets().openFd("model.bin")) {
-                h = Whisper.open(a.getParcelFileDescriptor().getFd(), a.getStartOffset(), a.getLength());
-            }
-            if (h == 0) throw new IllegalStateException("model açılamadı (bellek yetmiyor olabilir)");
-            Log.status("Telefona göre ayarlanıyor…");
-            Whisper.tune(h);
-            Log.status("Dinliyor");
+            t = new Tanima(this);
             if (Telsiz.AGIRLIK.isEmpty()) try (java.io.InputStream in = getAssets().open("agirlik.txt")) { Telsiz.yukle(in); }
+            if (getResources().getBoolean(R.bool.sinav)) sinav();
+            Log.status("Dinliyor");
             Telsiz telsiz = new Telsiz();
             while (!cancelled && (capturing || !queue.isEmpty())) {
                 Clip c = queue.poll(300, TimeUnit.MILLISECONDS);
                 if (c == null) continue;
-                // Çok geride kalındıysa bekleyenleri birleştir: 12 saniyeye kadar ses aynı sürede işleniyor.
-                // Birleşen parçada konuşanlar ayrılamaz, o yüzden yalnız mecbur kalınca yapılır.
-                boolean karisik = false;
-                if (queue.size() >= 3)
-                for (Clip n = queue.peek(); n != null && c.pcm.length + GAP + n.pcm.length <= RATE * 12; n = queue.peek()) {
-                    if (queue.remove(n)) { c = new Clip(join(c.pcm, n.pcm), c.at); karisik = true; }
-                }
                 long t0 = System.currentTimeMillis();
-                String text = Whisper.transcribe(h, c.pcm, fast);
+                String text = t.yaz(c.pcm);
                 if (cancelled) break;
-                if (text != null && !text.isEmpty()) {
+                if (!text.isEmpty()) {
                     Telsiz.Sonuc s = telsiz.isle(text, c.at.getTime());
-                    if (karisik) { s.kim = 'K'; telsiz = new Telsiz(); }
                     Log.add(this, (s.kim == 'K' ? "K" : s.emin ? "" + s.kim : "" + Character.toLowerCase(s.kim))
                             + "\t" + s.metin + "\t" + s.asil);
                 }
-                Log.status(String.format(Locale.ROOT, "%s · gecikme %.0f sn · %.1f sn ses → %.1f sn işlem (%d çekirdek) · sırada %d%s",
+                float ses = c.pcm.length / (float) RATE;
+                Log.status(String.format(Locale.ROOT, "%s · gecikme %.1f sn · %.1f sn ses → %.1f sn işlem · sırada %d%s",
                         capturing ? "Dinliyor" : "Kalanlar yazılıyor",
-                        (System.currentTimeMillis() - c.at.getTime()) / 1000f - c.pcm.length / (float) RATE, c.pcm.length / (float) RATE,
-                        (System.currentTimeMillis() - t0) / 1000f, Whisper.threads, queue.size(),
+                        (System.currentTimeMillis() - c.at.getTime()) / 1000f - ses, ses,
+                        (System.currentTimeMillis() - t0) / 1000f, queue.size(),
                         dropped > 0 ? " · atlanan " + dropped : ""));
             }
             Log.status("Durdu");
         } catch (Throwable e) {
+            android.util.Log.e("KALP", "hata", e);
             Log.status("Hata: " + e.getMessage());
         } finally {
             capturing = false;
-            if (h != 0) Whisper.close(h);
+            if (t != null) t.kapat();
             Log.running = false;
             Log.changed();
             stopForeground(STOP_FOREGROUND_REMOVE);
@@ -178,10 +166,15 @@ public class CaptureService extends Service {
         }
     }
 
-    static float[] join(float[] a, float[] b) {
-        float[] r = java.util.Arrays.copyOf(a, a.length + GAP + b.length);
-        System.arraycopy(b, 0, r, a.length + GAP, b.length);
-        return r;
+    /** Yalnız otomatik sınama derlemesinde: hazır bir kaydı mikrofondan gelmiş gibi sıraya koyar. */
+    private void sinav() throws java.io.IOException {
+        java.io.File f = new java.io.File(getFilesDir(), "sinav.f32");
+        if (!f.exists()) return;
+        java.nio.FloatBuffer b = java.nio.ByteBuffer.wrap(java.nio.file.Files.readAllBytes(f.toPath()))
+                .order(java.nio.ByteOrder.LITTLE_ENDIAN).asFloatBuffer();
+        float[] x = new float[b.remaining()];
+        b.get(x);
+        queue.add(new Clip(x, new Date()));
     }
 
     private Notification notification() {
