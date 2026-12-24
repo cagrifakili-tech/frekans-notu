@@ -15,7 +15,7 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
           git clone -q https://github.com/k2-fsa/sherpa-onnx --filter=blob:none s && git -C s checkout -q 9992167630b02e43effa8f925330d575740372f9
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q "nemo_toolkit[asr]" soundfile scipy jiwer pyarrow
+          pip install -q "nemo_toolkit[asr]" soundfile scipy jiwer pyarrow faster-whisper peft
           F=$(find s/scripts -name torch_jit_compat.py | head -1); cp "$F" olcum/
           cd olcum && sed -i '1a import torch; from torch_jit_compat import restore_torch_jit_script; restore_torch_jit_script(torch)' us.py
           python us.py
