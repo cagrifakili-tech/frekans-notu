@@ -3,6 +3,7 @@ on:
   push: { branches: [main, master] }
   workflow_dispatch:
 permissions: { contents: write }
+env: { ORAN: "1" }      # ATC modelinin karışımdaki payı
 jobs:
   # Depoya kaynak.zip yüklenirse içeriğini açıp depoya işler.
   kaynak:
@@ -22,12 +23,15 @@ jobs:
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   model:
+    needs: kaynak
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.kaynak.outputs.sha }}" }
       - id: c
         uses: actions/cache@v4
-        with: { path: m, key: parakeet-atc-1 }
+        with: { path: m, key: "parakeet-karisim-${{ env.ORAN }}" }
       - if: steps.c.outputs.cache-hit != 'true'
         uses: actions/setup-python@v5
         with: { python-version: "3.12" }
@@ -38,7 +42,8 @@ jobs:
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install -q "nemo_toolkit[asr]" kaldi-native-fbank librosa soundfile onnx==1.23.2 onnxruntime==1.31.1
           cd s/scripts/nemo/parakeet-tdt-0.6b-v3
-          curl -fsSL -o parakeet-tdt-0.6b-v3.nemo https://huggingface.co/qenneth/parakeet-tdt-0.6b-v3-finetuned-for-ATC/resolve/main/parakeet-tdt-0.6b-v3-finetuned-for-ATC.nemo
+          cp $(find "$GITHUB_WORKSPACE/s/scripts" -name torch_jit_compat.py | head -1) "$GITHUB_WORKSPACE/karisim.py" .
+          python karisim.py "$ORAN" parakeet-tdt-0.6b-v3.nemo
           python export_onnx.py
           mkdir -p "$GITHUB_WORKSPACE/m"; cp encoder.int8.onnx decoder.int8.onnx joiner.int8.onnx tokens.txt "$GITHUB_WORKSPACE/m/"
       - run: ls -lh m && test $(stat -c %s m/encoder.int8.onnx) -gt 500000000
@@ -83,13 +88,18 @@ jobs:
           P=com.frekans.notu.hizli
           adb shell pm grant $P android.permission.RECORD_AUDIO
           adb shell am start -n $P/com.frekans.notu.MainActivity; sleep 5
+          adb shell mkdir -p /data/data/$P/shared_prefs
+          echo '<map><string name="meydan">KSFO</string></map>' > ayar.xml; adb shell am force-stop $P
+          adb push ayar.xml /data/data/$P/shared_prefs/ayar.xml; adb shell setenforce 0; adb shell chmod 666 /data/data/$P/shared_prefs/ayar.xml
+          adb shell am start -n $P/com.frekans.notu.MainActivity; sleep 5
           adb push sinav.f32 /data/data/$P/files/sinav.f32 || (adb shell mkdir -p /data/data/$P/files; adb push sinav.f32 /data/data/$P/files/sinav.f32)
           adb shell setenforce 0
           adb shell chmod 777 /data/data/$P/files/sinav.f32
           adb shell am start-foreground-service -n $P/com.frekans.notu.CaptureService --ez mic true
           for i in $(seq 1 60); do sleep 5; adb logcat -d -s KALP | grep -qE "SATIR|Hata|hata" && break; done
           sleep 3; adb shell dumpsys meminfo $P | grep -E "TOTAL|Native Heap" | head -4
-          adb exec-out screencap -p > ekran.png
+          sleep 5; adb exec-out screencap -p > ekran.png
+          adb logcat -d -s KALP | grep -i "canl" || echo 'canli liste hatasiz'
           adb logcat -d -s KALP AndroidRuntime sherpa-onnx | tail -40
           adb logcat -d -s KALP | grep -q SATIR
           S
@@ -105,6 +115,11 @@ jobs:
       - if: always() && matrix.tur == 'sinav'
         uses: actions/upload-artifact@v4
         with: { name: ekran, path: ekran.png }
+      - if: always() && matrix.tur == 'sinav'
+        run: |
+          cp ekran.png /tmp/ && rm -rf /tmp/o && git clone -q --depth 1 --branch olcum "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" /tmp/o
+          cd /tmp/o && cp /tmp/ekran.png olcum/ && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add olcum/ekran.png && git commit -qm "Ekran [skip ci]" && git push -q || true
       - if: matrix.tur == 'telefon'
         uses: actions/upload-artifact@v4
         with: { name: KALP, path: KALP.apk, compression-level: 0 }
