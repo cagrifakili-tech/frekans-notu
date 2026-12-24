@@ -1,0 +1,90 @@
+sinav kaydi 813 ornek id ['4HVK7VWD77VCIE5JU69T', '7DGOBI9KRTOULRVMLO23', 'ZOU1WTXJLVBF1IINSM4F', 'X23VEULJGQPQ8R4HC7JV', 'MVNMCBCQZ91VHSGZQ6M0']
+ortalama sure 3.4 sn
+model MB {'tokens.txt': 0, 'encoder.int8.onnx': 623, 'bpe.vocab': 0, 'joiner.int8.onnx': 6, 'decoder.int8.onnx': 11}
+Parakeet int8 2 cekirdek: n=813 WER=6.37 ort=181ms medyan=171ms en yavas=428ms
+   0-3 sn: n=371 WER=9.55 ort=112ms
+   3-6 sn: n=369 WER=5.34 ort=219ms
+   6-99 sn: n=73 WER=4.87 ort=340ms
+   yalniz sayilar WER=3.69
+Whisper small q8_0 2 cekirdek: n=400 WER=10.96 ort=1934ms medyan=1929ms en yavas=2111ms
+   0-3 sn: n=170 WER=16.12 ort=1888ms
+   3-6 sn: n=195 WER=7.94 ort=1957ms
+   6-99 sn: n=35 WER=14.25 ort=2032ms
+   yalniz sayilar WER=4.74
+Ayni ilk 400 kayitta Parakeet WER=6.50
+ORNEKLER
+DOGRU csa 2 0 5 0 taxi to holding decimal runway 1 3 via alpha 1 alpha delta 
+  PARAKEET csa 2 0 5 0 taxi to holding decimal runway 1 3 via alpha 1 alpha delta 
+  WHISPER  csa 6 0 5 0 taxi to romeo runway 1 3 via alpha 1 alpha delta
+DOGRU roger so continue via lima 
+  PARAKEET roger so continue via lima 
+  WHISPER  roger so continue via lima
+DOGRU lufthansa 7 juliett alpha climb flight level 3 4 0 
+  PARAKEET lufthansa 7 juliett alpha climb flight level 3 4 0 
+  WHISPER  lufthansa 7 juliett alpha climb flight level 3 4 0
+DOGRU alitalia 4 9 1 hello radar contact maintain flight level 3 4 0 squawk 1 4 5 3 
+  PARAKEET lufthansa 4 9 1 hello radar contact maintain flight level 3 4 0 squawk 1 4 5 3 
+  WHISPER  hotel air 4 9 1 hello radar contact maintain flight level 3 4 0 squawk 1 4 5 3
+DOGRU cimber 3 5 2 8 hello radar radar contact climb flight level 1 4 0 
+  PARAKEET camber 3 5 juliett hello radar radar contact climb flight level 1 4 0 
+  WHISPER  cimber 3 5 2 8 hello radar radar contact climb flight level 1 4 0
+DOGRU and proceeding south west 
+  PARAKEET and proceeding southwest 
+  WHISPER  and proceeding south west
+DOGRU present heading and descending altitude 4 thousand qnh 1 0 2 2 
+  PARAKEET lufthansa 8 echo november descending altitude 4 thousand qnh 1 0 2 2 
+  WHISPER  descending altitude 4 thousand qnh 1 0 2 2
+DOGRU praha austrian 1 7 2 papa good evening level 3 5 0 abrack 
+  PARAKEET praha austrian 1 7 2 papa good evening level 3 5 0 to abrack 
+  WHISPER  austrian 1 7 2 papa good evening level 3 5 0
+DOGRU 1 0 0 continue present heading 
+  PARAKEET 1 0 0 continue present heading 
+  WHISPER  1 0 0 continue present heading
+DOGRU airfrans 1 7 8 2 ruzyne tower good afternoon roger 
+  PARAKEET airfrans 1 7 8 2 ruzyne tower good afternoon roger 
+  WHISPER  air france 1 7 8 2 ruzyne tower good afternoon roger
+DOGRU recleared at tovka 1 kilo departure runway 3 initial climb 5 thousand feet and request push and start eurotrans 1 3 juliett 
+  PARAKEET we cleared the toscar 1 kilo departure runway 3 1 initially climb 5 thousand feet and request push and start eurotrans 1 2 delta 
+  WHISPER  recede at oscar 1 kilo departure runway 3 1 and we should climb 5 thousand feet and request push as art trans 1 2 de lloyd
+DOGRU flight level 1 4 0 
+  PARAKEET flight level 1 4 0 
+  WHISPER  flight level 1 4 0
+DOGRU tower good afternoon turkish 1 7 7 0 on lima to holding decimal runway 2 4 
+  PARAKEET tower good afternoon turkish 1 7 7 0 on lima to holding decimal 1 8 2 4 
+  WHISPER  tower good afternoon turkish 1 7 7 0 on lima to holding decimal runway 2 4
+DOGRU asterix 4 1 5 praha hello radar contact climb flight level 3 4 0 flight level 3 4 0 thank you asterix 4 5 
+  PARAKEET asterix 4 1 5 praha hello radar contact climb flight level 3 4 0 climb flight level 3 4 0 thank you asterix 4 1 5 
+  WHISPER  asterix 4 1 5 praha hello radar contact climb flight level 3 4 0 climb flight level 3 4 0 thank you asterix 4 1 5
+DOGRU praha radar good morning oscar echo golf foxtrot foxtrot climbing flight level 3 1 0 inbound romeo alpha 
+  PARAKEET praga radar good morning oscar echo golf foxtrot foxtrot climbing flight level 3 1 0 inbound romeo alpha 
+  WHISPER  radar good morning oscar echo golf foxtrot f climbing flight level 3 1 0 inbound romeo alpha
+DOGRU calibra 4 0 climb to cruising flight level 1 0 0 climbing flight level 1 0 
+  PARAKEET calibra 4 0 climb to cruising flight level 1 0 0 climbing flight level 1 0 
+  WHISPER  calibra 4 0 climb to cruising flight level 1 0 0 climbing flight level 1 0
+DOGRU 1 3 4 4 7 
+  PARAKEET 1 3 4 4 7 
+  WHISPER  1 3 4 4 7
+DOGRU luxair 7 5 6 2 requesting flight level 3 6 0 if available roger standby 
+  PARAKEET luxair 7 5 6 2 requesting flight level 3 6 0 if available roger standby 
+  WHISPER  lux air 7 5 6 2 requesting flight level 3 6 0 if available roger standby
+DOGRU expediting and line up runway 1 3 
+  PARAKEET expediting and line up runway 1 3 
+  WHISPER  expediting and line up runway 1 3
+DOGRU lufthansa 8 lima lima line up 3 1 and we are ready 
+  PARAKEET lufthansa 8 lima lima line up 3 1 and we are ready 
+  WHISPER  lufthansa 8 lima l 9 3 1 and we are ready
+DOGRU direct rapet 
+  PARAKEET direct rapet 
+  WHISPER  direct rapet
+DOGRU tower good evening 
+  PARAKEET tower good evening 
+  WHISPER  tower good evening
+DOGRU praha radar nor shuttle 1 6 3 2 flight level 3 3 0 inbound hermsdorf 
+  PARAKEET direct tower nor shuttle 1 6 3 2 flight level 3 3 0 inbound high speed 
+  WHISPER  praha radar nor shuttle 1 6 3 2 flight level 3 3 0 inbound hermsdorf
+DOGRU lufthansa 9 whiskey tango runway 1 3 cleared for take off wind 0 6 0 degrees 7 knots 
+  PARAKEET lufthansa 9 whiskey tango runway 1 3 cleared for take off wind 0 6 0 degrees 7 knots 
+  WHISPER  lufthansa 9 whiskey tango runway 1 3 cleared for take off wind 0 6 0 degrees 7 knots
+DOGRU kilo hotel lining up 3 1 
+  PARAKEET kilo turn lining up 3 1 
+  WHISPER  climbing up 3 1
