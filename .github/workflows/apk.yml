@@ -3,7 +3,7 @@ on:
   push: { branches: [main, master] }
   workflow_dispatch:
 permissions: { contents: write }
-env: { ORAN: "1" }      # ATC modelinin karışımdaki payı
+env: { ORAN: "0.6" }      # ATC modelinin karışımdaki payı
 jobs:
   # Depoya kaynak.zip yüklenirse içeriğini açıp depoya işler.
   kaynak:
